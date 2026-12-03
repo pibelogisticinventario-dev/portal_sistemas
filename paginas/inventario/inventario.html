@@ -194,6 +194,13 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 <link rel="icon" href="../../imagenes/iconos/icono_equipos.png">
 <script src="../../js/config.js"></script>
 <script src="../../js/nube.js"></script>
+<style>
+/* Ventana emergente para actualizar un equipo o teléfono */
+.modal-edicion { position: fixed !important; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(1150px, 94vw); max-height: 90vh; overflow-y: auto; z-index: 80; margin: 0 !important; background: #0b1220 !important; border: 1px solid #f59e0b !important; box-shadow: 0 30px 90px rgba(0,0,0,.75); }
+#fondo-modal-edicion { display: none; position: fixed; inset: 0; z-index: 79; background: rgba(2,6,23,.78); backdrop-filter: blur(3px); }
+.modal-edicion-x { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 999px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; cursor: pointer; font-weight: 700; }
+.modal-edicion-x:hover { background: #334155; }
+</style>
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-[#52B043] selection:text-slate-950">
 <style>
@@ -589,8 +596,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                     <input type="hidden" id="inv_id_internal">
                     
                     <div>
-                        <label class="block font-semibold text-slate-300 mb-1">ID ACTIVO *</label>
-                        <input type="text" id="inv_id_activo" required placeholder="Ej. PIBE-LAP-001" class="w-full input-dark px-3 py-2 font-mono">
+                        <label class="block font-semibold text-slate-300 mb-1">ID ACTIVO * <span class="text-[10px] font-normal text-[#52B043]">(se sugiere solo · editable)</span></label>
+                        <input type="text" id="inv_id_activo" required title="Se sugiere el siguiente consecutivo; puedes cambiarlo" placeholder="PIBE0001" class="w-full input-dark px-3 py-2 font-mono font-bold">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-300 mb-1">EMPRESA ASIGNADA *</label>
@@ -607,6 +614,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                             <option value="MONTERREY">MONTERREY</option>
                             <option value="VERACRUZ">VERACRUZ</option>
                             <option value="GUADALAJARA">GUADALAJARA</option>
+                            <option value="MERIDA">MERIDA</option>
+                            <option value="CHIHUAHUA">CHIHUAHUA</option>
                             <option value="SONORA">SONORA</option>
                             <option value="TIJUANA">TIJUANA</option>
                             <option value="VILLA HERMOSA">VILLA HERMOSA</option>
@@ -647,11 +656,11 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                         <input type="text" id="inv_pass_admin" placeholder="Contraseña Admin" class="w-full input-dark px-3 py-2 font-mono">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-300 mb-1">PASSWORD ADMIN NEW</label>
+                        <label class="block font-semibold text-slate-300 mb-1">PASSWORD ADMIN NEW <button type="button" onclick="regenerarPassActivo('inv_pass_admin_new')" class="ml-1.5 text-[10px] font-semibold text-sky-300 hover:underline cursor-pointer" title="Generar otra">🔄 generar</button></label>
                         <input type="text" id="inv_pass_admin_new" placeholder="Nueva Contraseña" class="w-full input-dark px-3 py-2 font-mono">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-300 mb-1">PASSWORD USER</label>
+                        <label class="block font-semibold text-slate-300 mb-1">PASSWORD USER <button type="button" onclick="regenerarPassActivo('inv_pass_user')" class="ml-1.5 text-[10px] font-semibold text-sky-300 hover:underline cursor-pointer" title="Generar otra">🔄 generar</button></label>
                         <input type="text" id="inv_pass_user" placeholder="Contraseña Usuario" class="w-full input-dark px-3 py-2 font-mono">
                     </div>
 
@@ -718,14 +727,14 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                     </h3>
                     <div class="relative w-full sm:w-72">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="buscarInventario" onkeyup="renderizarInventario()" placeholder="Buscar por ID, plaza, serie, colaborador..." class="w-full input-dark pl-8 pr-3 py-1.5 text-xs">
+                        <input type="text" id="buscarInventario" onkeyup="renderizarInventario()" placeholder="Buscar en cualquier columna: ID, plaza, empresa, serie, marca, colaborador..." class="w-full input-dark pl-8 pr-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
                         <thead class="excel-header font-bold uppercase text-[11px] tracking-wide border-b border-slate-700">
                             <tr>
-                                <th class="p-2.5 border-r border-slate-800">ID ACTIVO</th>
+                                <th class="p-2.5 border-r border-slate-800 cursor-pointer select-none hover:text-white" onclick="alternarOrden('inv')" title="Ordenar por número (clic para invertir)">ID ACTIVO <span id="flechaInv" class="text-[#52B043]">▲</span></th>
                                 <th class="p-2.5 border-r border-slate-800">PLAZA</th>
                                 <th class="p-2.5 border-r border-slate-800">NOMBRE DE RED</th>
                                 <th class="p-2.5 border-r border-slate-800">MARCA</th>
@@ -768,8 +777,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                     <input type="hidden" id="tel_id_internal">
                     
                     <div>
-                        <label class="block font-semibold text-slate-300 mb-1">NO. (CONSECUTIVO) *</label>
-                        <input type="text" id="tel_no" required placeholder="Ej. 1 / TEL-01" class="w-full input-dark px-3 py-2 font-mono">
+                        <label class="block font-semibold text-slate-300 mb-1">NO. (CONSECUTIVO) * <span class="text-[10px] font-normal text-[#52B043]">(se sugiere solo · editable)</span></label>
+                        <input type="text" id="tel_no" required title="Se sugiere el siguiente consecutivo; puedes cambiarlo" placeholder="PIBE00001" class="w-full input-dark px-3 py-2 font-mono font-bold">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-300 mb-1">TELEFONO (LÍNEA) *</label>
@@ -807,6 +816,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                             <option value="MONTERREY">MONTERREY</option>
                             <option value="VERACRUZ">VERACRUZ</option>
                             <option value="GUADALAJARA">GUADALAJARA</option>
+                            <option value="MERIDA">MERIDA</option>
+                            <option value="CHIHUAHUA">CHIHUAHUA</option>
                             <option value="SONORA">SONORA</option>
                             <option value="TIJUANA">TIJUANA</option>
                             <option value="VILLA HERMOSA">VILLA HERMOSA</option>
@@ -853,14 +864,14 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                     </h3>
                     <div class="relative w-full sm:w-72">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="buscarTelefono" onkeyup="renderizarTelefonos()" placeholder="Buscar línea, IMEI, empleado..." class="w-full input-dark pl-8 pr-3 py-1.5 text-xs">
+                        <input type="text" id="buscarTelefono" onkeyup="renderizarTelefonos()" placeholder="Buscar en cualquier columna: línea, IMEI, empleado, plaza, empresa, proyecto..." class="w-full input-dark pl-8 pr-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
                         <thead class="excel-green-header font-bold uppercase text-[11px] tracking-wide border-b border-emerald-700/60">
                             <tr>
-                                <th class="p-2.5 border-r border-emerald-900/60">NO.</th>
+                                <th class="p-2.5 border-r border-emerald-900/60 cursor-pointer select-none hover:text-white" onclick="alternarOrden('tel')" title="Ordenar por número (clic para invertir)">NO. <span id="flechaTel">▲</span></th>
                                 <th class="p-2.5 border-r border-emerald-900/60">TELEFONO</th>
                                 <th class="p-2.5 border-r border-emerald-900/60">NOMBRE DEL EMPLEADO</th>
                                 <th class="p-2.5 border-r border-emerald-900/60">PUESTO</th>
@@ -1476,6 +1487,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             'MONTERREY': 'MTY',
             'VERACRUZ': 'VER',
             'GUADALAJARA': 'GDL',
+            'MERIDA': 'MER',
+            'MÉRIDA': 'MER',
+            'CHIHUAHUA': 'CHI',
             'SONORA': 'SON',
             'TIJUANA': 'TIJ',
             'VILLA HERMOSA': 'VSA'
@@ -1647,6 +1661,135 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             }
         }
 
+        // --- ID ACTIVO / NO. CONSECUTIVO AUTOMÁTICOS Y CONTRASEÑAS GENERADAS ---
+        // Continúa desde el último registro con formato PIBE + número (PIBE0001, PIBE0002... / PIBE00001, PIBE00002...)
+        function siguienteConsecutivo(lista, campo, digitos) {
+            let max = 0;
+            (lista || []).forEach(it => {
+                const m = /^PIBE(\d+)$/i.exec(String(it[campo] || '').trim());
+                if (m) max = Math.max(max, parseInt(m[1], 10));
+            });
+            return 'PIBE' + String(max + 1).padStart(digitos, '0');
+        }
+
+        function generarPassword(largo = 12) {
+            const grupos = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '@#$%*!?'];
+            const todo = grupos.join('');
+            const azar = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+            const chars = grupos.map(g => g[azar(g.length)]);
+            while (chars.length < largo) chars.push(todo[azar(todo.length)]);
+            for (let i = chars.length - 1; i > 0; i--) { const j = azar(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+            return chars.join('');
+        }
+
+        function regenerarPassActivo(id) { document.getElementById(id).value = generarPassword(); }
+
+        function prepararFormActivoNuevo() {
+            if (document.getElementById('inv_id_internal').value) return;   // si se está editando, no se toca
+            const c = document.getElementById('inv_id_activo');
+            c.value = c.dataset.auto = siguienteConsecutivo(db.inventario, 'idActivo', 4);
+            document.getElementById('inv_pass_admin_new').value = generarPassword();
+            document.getElementById('inv_pass_user').value = generarPassword();
+        }
+
+        function prepararFormTelefonoNuevo() {
+            if (document.getElementById('tel_id_internal').value) return;
+            const c = document.getElementById('tel_no');
+            c.value = c.dataset.auto = siguienteConsecutivo(db.telefonos, 'no', 5);
+        }
+
+        // --- VENTANA EMERGENTE PARA ACTUALIZAR (se abre al pulsar Editar) ---
+        const modalEdicion = {};
+        function abrirModalEdicion(formId) {
+            const card = document.getElementById(formId).closest('.glass-card');
+            if (!card || modalEdicion[formId]) return;
+            const marcador = document.createComment('lugar-' + formId);
+            card.parentNode.insertBefore(marcador, card);
+            let fondo = document.getElementById('fondo-modal-edicion');
+            if (!fondo) { fondo = document.createElement('div'); fondo.id = 'fondo-modal-edicion'; document.body.appendChild(fondo); }
+            fondo.onclick = () => cancelarModalEdicion(formId);
+            fondo.style.display = 'block';
+            card.classList.add('modal-edicion');
+            document.body.appendChild(card);
+            const x = document.createElement('button');
+            x.type = 'button'; x.className = 'modal-edicion-x'; x.textContent = '✕'; x.title = 'Cerrar sin guardar';
+            x.onclick = () => cancelarModalEdicion(formId);
+            card.appendChild(x);
+            document.body.style.overflow = 'hidden';
+            card.scrollTop = 0;
+            modalEdicion[formId] = { marcador, card, x };
+        }
+        function cerrarModalEdicion(formId) {
+            const m = modalEdicion[formId];
+            if (!m) return;
+            m.x.remove();
+            m.card.classList.remove('modal-edicion');
+            m.marcador.parentNode.insertBefore(m.card, m.marcador);
+            m.marcador.remove();
+            delete modalEdicion[formId];
+            if (!Object.keys(modalEdicion).length) {
+                document.getElementById('fondo-modal-edicion').style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+        function cancelarModalEdicion(formId) { if (formId === 'formActivo') cancelarEdicion(); else cancelarEdicionTelefono(); }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') Object.keys(modalEdicion).forEach(cancelarModalEdicion); });
+
+        // --- ORDEN NUMÉRICO (PIBE0001, PIBE0002... / PIBE00001, PIBE00002...) ---
+        let ordenInv = 'asc', ordenTel = 'asc';
+        function compararConsecutivo(a, b, orden) {
+            const num = t => { const m = /^PIBE(\d+)$/i.exec(String(t || '').trim()); return m ? parseInt(m[1], 10) : null; };
+            const na = num(a), nb = num(b);
+            let r;
+            if (na !== null && nb !== null) r = na - nb;
+            else if (na !== null) r = -1;                 // los que tienen formato PIBE van primero
+            else if (nb !== null) r = 1;
+            else r = String(a || '').localeCompare(String(b || ''), 'es', { numeric: true });
+            return orden === 'desc' ? -r : r;
+        }
+        function alternarOrden(tipo) {
+            if (tipo === 'inv') { ordenInv = ordenInv === 'asc' ? 'desc' : 'asc'; renderizarInventario(); }
+            else { ordenTel = ordenTel === 'asc' ? 'desc' : 'asc'; renderizarTelefonos(); }
+        }
+
+        // --- BÚSQUEDA EN CUALQUIER COLUMNA ---
+        function normalizarBusqueda(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        function coincideBusqueda(item, texto) {
+            const terminos = normalizarBusqueda(texto).split(/\s+/).filter(Boolean);
+            if (!terminos.length) return true;
+            const partes = [];
+            Object.keys(item).forEach(k => {
+                const v = item[k];
+                if (k === 'id' || v == null || typeof v === 'object') return;
+                const t = String(v);
+                if (t.length <= 300) partes.push(t);
+            });
+            const e = empresaDe(item.empresa);
+            partes.push(e, EMPRESAS[e].nombre);
+            const pajar = normalizarBusqueda(partes.join(' | '));
+            return terminos.every(t => pajar.includes(t));
+        }
+
+        // --- COLOR POR EMPRESA: PIBE = verde, CLOC = rojo ---
+        function estiloFilaEmpresa(e) {
+            return empresaDe(e) === 'CLOC'
+                ? 'background-color:rgba(200,0,0,.13);box-shadow:inset 4px 0 0 #C80000;'
+                : 'box-shadow:inset 4px 0 0 #52B043;';
+        }
+        function colorTextoEmpresa(e) { return empresaDe(e) === 'CLOC' ? '#f87171' : '#52B043'; }
+        function pintarSelectEmpresa(id) {
+            const el = document.getElementById(id); if (!el) return;
+            const cloc = el.value === 'CLOC';
+            el.style.borderColor = cloc ? '#C80000' : '#52B043';
+            el.style.color = cloc ? '#f87171' : '#52B043';
+            el.style.backgroundColor = cloc ? 'rgba(200,0,0,.12)' : 'rgba(82,176,67,.10)';
+        }
+        const SELECTS_EMPRESA = ['inv_empresa', 'tel_empresa', 'resp_comp_empresa', 'resp_tel_empresa'];
+        function pintarTodosSelectEmpresa() { SELECTS_EMPRESA.forEach(pintarSelectEmpresa); }
+        document.addEventListener('change', e => { if (SELECTS_EMPRESA.includes(e.target.id)) pintarSelectEmpresa(e.target.id); });
+        document.addEventListener('reset', () => setTimeout(pintarTodosSelectEmpresa, 0), true);
+        pintarTodosSelectEmpresa();
+
         // --- EMPRESAS (PIBE LOGISTIC / CLOC LOGISTIC) ---
         const EMPRESAS = {
             PIBE: { nombre: 'PIBE LOGISTIC', logo: '../../imagenes/logos/Logos.png', dominio: 'pibelogistic.com', clase: 'bg-emerald-500/15 text-[#52B043] border-emerald-500/35' },
@@ -1671,6 +1814,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const sel = document.getElementById(selectId), emp = document.getElementById(empresaId);
             const item = db[lista].find(x => x.id === parseInt(sel.value));
             emp.value = empresaDe(item && item.empresa);
+            pintarSelectEmpresa(empresaId);
         }
         [['resp_comp_equipo', 'resp_comp_empresa', 'inventario'], ['resp_tel_equipo', 'resp_tel_empresa', 'telefonos']].forEach(([sel, emp, lista]) => {
             const el = document.getElementById(sel);
@@ -2159,6 +2303,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             if (!puede('computo', 'editar')) { e.preventDefault(); return alert(MSG_SIN_PERMISO); }
             e.preventDefault();
             const editId = document.getElementById('inv_id_internal').value;
+            if (!editId) { const c = document.getElementById('inv_id_activo'), v = c.value.trim(); if (!v || (v === c.dataset.auto && db.inventario.some(i => String(i.idActivo || '').toLowerCase() === v.toLowerCase()))) c.value = siguienteConsecutivo(db.inventario, 'idActivo', 4); }
 
             const datosActivo = {
                 id: editId ? parseInt(editId) : Date.now(),
@@ -2186,6 +2331,11 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 colaborador: document.getElementById('inv_colaborador').value.trim()
             };
 
+            if (db.inventario.some(i => i.id !== datosActivo.id && String(i.idActivo || '').toLowerCase() === datosActivo.idActivo.toLowerCase())) {
+                alert('El ID ACTIVO "' + datosActivo.idActivo + '" ya existe en otro equipo.');
+                return;
+            }
+
             if (editId) {
                 const index = db.inventario.findIndex(i => i.id === parseInt(editId));
                 if (index !== -1) db.inventario[index] = datosActivo;
@@ -2210,6 +2360,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('inv_id_activo').value = item.idActivo || '';
             document.getElementById('inv_plaza').value = item.plazaFull || '';
             document.getElementById('inv_empresa').value = empresaDe(item.empresa);
+            pintarSelectEmpresa('inv_empresa');
             document.getElementById('inv_nombre_red').value = item.nombreRed || '';
             document.getElementById('inv_marca').value = item.marca || '';
             document.getElementById('inv_tipo').value = item.tipo || '';
@@ -2234,16 +2385,18 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('btnGuardarActivo').className = "bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs py-2.5 px-6 rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer";
             document.getElementById('btnGuardarActivo').innerHTML = `<i class="fa-solid fa-sync"></i> Actualizar Activo`;
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            abrirModalEdicion('formActivo');
         }
 
         function cancelarEdicion() {
+            cerrarModalEdicion('formActivo');
             document.getElementById('formActivo').reset();
             document.getElementById('inv_id_internal').value = '';
             document.getElementById('tituloFormActivo').innerHTML = `<span class="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center text-white text-sm"><i class="fa-solid fa-plus"></i></span> Registrar / Modificar Equipo de Cómputo`;
             document.getElementById('btnCancelarEdicion').classList.add('hidden');
             document.getElementById('btnGuardarActivo').className = "brand-gradient brand-gradient-hover text-white font-semibold text-xs py-2.5 px-6 rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer";
             document.getElementById('btnGuardarActivo').innerHTML = `<i class="fa-solid fa-save"></i> Guardar Activo`;
+            prepararFormActivoNuevo();
         }
 
         function renderizarInventario() {
@@ -2251,13 +2404,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const busqueda = document.getElementById('buscarInventario').value.toLowerCase();
             tbody.innerHTML = '';
 
-            const filtrados = db.inventario.filter(item => 
-                (item.idActivo && item.idActivo.toLowerCase().includes(busqueda)) ||
-                (item.plazaAbrev && item.plazaAbrev.toLowerCase().includes(busqueda)) ||
-                (item.colaborador && item.colaborador.toLowerCase().includes(busqueda)) ||
-                (item.serial && item.serial.toLowerCase().includes(busqueda)) ||
-                (item.modelo && item.modelo.toLowerCase().includes(busqueda))
-            );
+            const filtrados = db.inventario.filter(item => coincideBusqueda(item, busqueda)).sort((a, b) => compararConsecutivo(a.idActivo, b.idActivo, ordenInv));
+            document.getElementById('flechaInv').textContent = ordenInv === 'asc' ? '▲' : '▼';
 
             if (filtrados.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="21" class="p-6 text-center text-slate-500">No hay registros de activos.</td></tr>`;
@@ -2272,8 +2420,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
+                tr.style.cssText = estiloFilaEmpresa(item.empresa);
                 tr.innerHTML = `
-                    <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold text-[#52B043]">${item.idActivo || ''}</td>
+                    <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa)}">${item.idActivo || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 font-black text-center text-white bg-slate-900/60">${item.plazaAbrev || 'N/A'}${badgeEmpresa(item.empresa)}</td>
                     <td class="p-2.5 border-r border-slate-800/70 font-mono text-slate-300">${item.nombreRed || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 text-slate-200">${item.marca || ''}</td>
@@ -2319,6 +2468,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             if (!puede('telefonos', 'editar')) { e.preventDefault(); return alert(MSG_SIN_PERMISO); }
             e.preventDefault();
             const editId = document.getElementById('tel_id_internal').value;
+            if (!editId) { const c = document.getElementById('tel_no'), v = c.value.trim(); if (!v || (v === c.dataset.auto && db.telefonos.some(i => String(i.no || '').toLowerCase() === v.toLowerCase()))) c.value = siguienteConsecutivo(db.telefonos, 'no', 5); }
 
             const datosTel = {
                 id: editId ? parseInt(editId) : Date.now(),
@@ -2336,6 +2486,11 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 observaciones: document.getElementById('tel_observaciones').value.trim(),
                 comentarios: document.getElementById('tel_comentarios').value.trim()
             };
+
+            if (db.telefonos.some(i => i.id !== datosTel.id && String(i.no || '').toLowerCase() === datosTel.no.toLowerCase())) {
+                alert('El NO. (CONSECUTIVO) "' + datosTel.no + '" ya existe en otro teléfono.');
+                return;
+            }
 
             if (editId) {
                 const index = db.telefonos.findIndex(t => t.id === parseInt(editId));
@@ -2363,6 +2518,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('tel_imei').value = item.imei || '';
             document.getElementById('tel_plaza').value = item.plazaFull || '';
             document.getElementById('tel_empresa').value = empresaDe(item.empresa);
+            pintarSelectEmpresa('tel_empresa');
             document.getElementById('tel_estado_activo').value = item.estadoActivo || 'ASIGNADO';
             document.getElementById('tel_proyecto').value = item.proyecto || '';
             document.getElementById('tel_observaciones').value = item.observaciones || '';
@@ -2373,16 +2529,18 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('btnGuardarTel').className = "bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs py-2.5 px-6 rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer";
             document.getElementById('btnGuardarTel').innerHTML = `<i class="fa-solid fa-sync"></i> Actualizar Teléfono`;
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            abrirModalEdicion('formTelefono');
         }
 
         function cancelarEdicionTelefono() {
+            cerrarModalEdicion('formTelefono');
             document.getElementById('formTelefono').reset();
             document.getElementById('tel_id_internal').value = '';
             document.getElementById('tituloFormTelefono').innerHTML = `<span class="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center text-white text-sm"><i class="fa-solid fa-mobile-screen"></i></span> Registrar / Modificar Teléfono`;
             document.getElementById('btnCancelarTel').classList.add('hidden');
             document.getElementById('btnGuardarTel').className = "brand-gradient brand-gradient-hover text-white font-semibold text-xs py-2.5 px-6 rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer";
             document.getElementById('btnGuardarTel').innerHTML = `<i class="fa-solid fa-save"></i> Guardar Teléfono`;
+            prepararFormTelefonoNuevo();
         }
 
         function renderizarTelefonos() {
@@ -2390,13 +2548,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const busqueda = document.getElementById('buscarTelefono').value.toLowerCase();
             tbody.innerHTML = '';
 
-            const filtrados = db.telefonos.filter(item => 
-                (item.no && item.no.toLowerCase().includes(busqueda)) ||
-                (item.linea && item.linea.toLowerCase().includes(busqueda)) ||
-                (item.empleado && item.empleado.toLowerCase().includes(busqueda)) ||
-                (item.imei && item.imei.toLowerCase().includes(busqueda)) ||
-                (item.plazaAbrev && item.plazaAbrev.toLowerCase().includes(busqueda))
-            );
+            const filtrados = db.telefonos.filter(item => coincideBusqueda(item, busqueda)).sort((a, b) => compararConsecutivo(a.no, b.no, ordenTel));
+            document.getElementById('flechaTel').textContent = ordenTel === 'asc' ? '▲' : '▼';
 
             if (filtrados.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500">No hay teléfonos registrados.</td></tr>`;
@@ -2411,9 +2564,10 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
+                tr.style.cssText = estiloFilaEmpresa(item.empresa);
                 tr.innerHTML = `
                     <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold text-slate-300">${item.no || ''}</td>
-                    <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold text-[#52B043]">${item.linea || ''}</td>
+                    <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa)}">${item.linea || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 font-semibold text-white">${item.empleado || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 text-slate-400">${item.puesto || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 font-semibold text-slate-200">${item.equipo || ''}</td>
@@ -2449,7 +2603,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const select = document.getElementById('resp_comp_equipo');
             select.innerHTML = '<option value="">Seleccione un equipo de cómputo disponible...</option>';
             
-            const disponibles = db.inventario.filter(item => item.estadoActivo === 'DISPONIBLE');
+            const disponibles = db.inventario.filter(item => item.estadoActivo === 'DISPONIBLE').sort((a, b) => compararConsecutivo(a.idActivo, b.idActivo, 'asc'));
+            select.options[0].textContent = `Seleccione un equipo de cómputo disponible (${disponibles.length})...`;
             
             if (disponibles.length === 0) {
                 const opt = document.createElement('option');
@@ -2463,7 +2618,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             disponibles.forEach(item => {
                 const opt = document.createElement('option');
                 opt.value = item.id;
-                opt.textContent = `[${item.idActivo}] (${item.plazaAbrev}) ${item.tipo} - ${item.marca} ${item.modelo} (SN: ${item.serial})`;
+                opt.textContent = `${item.idActivo} · ${item.tipo} ${item.marca} ${item.modelo} · ${item.plazaAbrev || ''} · SN: ${item.serial}`;
                 select.appendChild(opt);
             });
         }
@@ -2520,17 +2675,18 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 const equipo = db.inventario.find(i => i.id === item.equipoId) || {};
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
+                tr.style.cssText = estiloFilaEmpresa(item.empresa || equipo.empresa);
                 
                 const badgeEstatus = item.estatus === 'PROCESO COMPLETADO' 
                     ? `<span class="bg-[#52B043]/15 text-[#52B043] border border-[#52B043]/35 px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> PROCESO COMPLETADO</span>`
                     : `<span class="bg-amber-500/15 text-amber-300 border border-amber-500/35 px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center justify-center gap-1"><i class="fa-solid fa-clock"></i> EN PROCESO DE FIRMA</span>`;
 
                 tr.innerHTML = `
-                    <td class="p-3 font-mono font-bold text-slate-300">${item.folio}</td>
+                    <td class="p-3 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa || equipo.empresa)}">${item.folio}</td>
                     <td class="p-3 font-semibold text-white">${item.colaborador}</td>
                     <td class="p-3 font-bold text-slate-300">${item.plazaAbrev || 'CDMX'}${badgeEmpresa(item.empresa || equipo.empresa)}</td>
                     <td class="p-3 text-slate-400">${item.area} / ${item.cargo}</td>
-                    <td class="p-3 text-sky-400 font-semibold">${equipo.idActivo || 'N/A'} - ${equipo.marca || ''} ${equipo.modelo || ''}</td>
+                    <td class="p-3 font-semibold" style="color:${colorTextoEmpresa(item.empresa || equipo.empresa)}">${equipo.idActivo || 'N/A'} - ${equipo.marca || ''} ${equipo.modelo || ''}</td>
                     <td class="p-3 font-mono text-slate-400">${item.fecha}</td>
                     <td class="p-3 text-center">${badgeEstatus}</td>
                     <td class="p-3 text-center flex justify-center items-center gap-2">
@@ -2562,7 +2718,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const select = document.getElementById('resp_tel_equipo');
             select.innerHTML = '<option value="">Seleccione un teléfono disponible...</option>';
             
-            const disponibles = db.telefonos.filter(item => item.estadoActivo === 'DISPONIBLE');
+            const disponibles = db.telefonos.filter(item => item.estadoActivo === 'DISPONIBLE').sort((a, b) => compararConsecutivo(a.no, b.no, 'asc'));
+            select.options[0].textContent = `Seleccione un teléfono disponible (${disponibles.length})...`;
 
             if (disponibles.length === 0) {
                 const opt = document.createElement('option');
@@ -2576,7 +2733,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             disponibles.forEach(item => {
                 const opt = document.createElement('option');
                 opt.value = item.id;
-                opt.textContent = `[Línea: ${item.linea}] - ${item.equipo} (IMEI: ${item.imei})`;
+                opt.textContent = `${item.no || 'S/N'} · Línea ${item.linea} · ${item.equipo} · IMEI: ${item.imei}`;
                 select.appendChild(opt);
             });
         }
@@ -2637,16 +2794,17 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 const tel = db.telefonos.find(t => t.id === item.telId) || {};
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
+                tr.style.cssText = estiloFilaEmpresa(item.empresa || tel.empresa);
                 
                 const badgeEstatus = item.estatus === 'PROCESO COMPLETADO' 
                     ? `<span class="bg-[#52B043]/15 text-[#52B043] border border-[#52B043]/35 px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> PROCESO COMPLETADO</span>`
                     : `<span class="bg-amber-500/15 text-amber-300 border border-amber-500/35 px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center justify-center gap-1"><i class="fa-solid fa-clock"></i> EN PROCESO DE FIRMA</span>`;
 
                 tr.innerHTML = `
-                    <td class="p-3 font-mono font-bold text-slate-300">${item.folio}</td>
+                    <td class="p-3 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa || tel.empresa)}">${item.folio}</td>
                     <td class="p-3 font-semibold text-white">${item.colaborador}</td>
                     <td class="p-3 font-bold text-slate-300">${tel.plazaAbrev || 'CDMX'}${badgeEmpresa(item.empresa || tel.empresa)}</td>
-                    <td class="p-3 text-[#52B043] font-mono font-bold">${tel.linea || 'N/A'}<br><span class="text-[10px] text-slate-400 font-mono">${tel.imei || ''}</span></td>
+                    <td class="p-3 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa || tel.empresa)}"><span class="block text-[10px] text-slate-300">${tel.no || ''}</span>${tel.linea || 'N/A'}<br><span class="text-[10px] text-slate-400 font-mono">${tel.imei || ''}</span></td>
                     <td class="p-3 text-slate-200 font-semibold">${tel.equipo || 'N/A'}</td>
                     <td class="p-3 font-mono text-slate-400">${item.fecha}</td>
                     <td class="p-3 text-center">${badgeEstatus}</td>
@@ -3039,6 +3197,10 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 
         // --- NAVEGACIÓN ENTRE TABS ---
         function cambiarTab(tabId) {
+            if (usuarioActual) {
+                if (tabId === 'tab-inventario' && !document.getElementById('inv_id_internal').value) prepararFormActivoNuevo();
+                if (tabId === 'tab-telefonos' && !document.getElementById('tel_id_internal').value) prepararFormTelefonoNuevo();
+            }
             // Solo se puede abrir un área si el usuario tiene permiso
             const permisoPorTab = { 'tab-dashboard': 'dashboard', 'tab-inventario': 'computo', 'tab-telefonos': 'telefonos', 'tab-responsivas-computo': 'resp_computo', 'tab-responsivas-telefonos': 'resp_telefonos' };
             if (!usuarioActual) return;

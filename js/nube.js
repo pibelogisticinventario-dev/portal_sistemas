@@ -162,7 +162,9 @@
     }
     function crearUI() {
         var st = document.createElement('style');
-        st.textContent = '#nube-estado{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:45;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:default;opacity:.92}' +
+        st.textContent = '#nube-estado{display:inline-block;white-space:nowrap;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);cursor:default}' +
+            '#nube-estado.nube-fija{position:fixed;top:8px;right:12px;z-index:45;box-shadow:0 4px 14px rgba(0,0,0,.4)}' +
+            '#pibe-nav #nube-estado{margin-left:auto}#nube-estado + #sesion-info{margin-left:0}' +
             '#nube-aviso{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;background:#0b1220;color:#e2e8f0;border:1px solid #52B043;border-radius:12px;padding:10px 14px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
             '#nube-aviso button{margin-left:10px;background:#006837;color:#fff;border:1px solid #52B043;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer}' +
             '@media print{#nube-estado,#nube-aviso{display:none!important}}';
@@ -171,7 +173,11 @@
         pill.onclick = function () {
             if (estado === 'local') alert('La nube no está configurada: lo que captures se guarda solo en este navegador y NO se comparte con otras personas.\n\nSigue los pasos del README.md para activarla (pega la URL de Firebase en js/config.js).');
         };
-        document.body.appendChild(pill);
+        // Se coloca arriba: en la barra superior de cada módulo o en el encabezado del inicio
+        var nav = document.querySelector('#pibe-nav .in'), reloj = document.getElementById('live-clock');
+        if (nav) { var ses = document.getElementById('sesion-info'); if (ses && ses.parentNode === nav) nav.insertBefore(pill, ses); else nav.appendChild(pill); }
+        else if (reloj && reloj.parentElement && reloj.parentElement.parentElement) reloj.parentElement.parentElement.insertBefore(pill, reloj.parentElement);
+        else { pill.className = 'nube-fija'; document.body.appendChild(pill); }
         setEstado(estado);
     }
     if (document.body) crearUI(); else document.addEventListener('DOMContentLoaded', crearUI);
