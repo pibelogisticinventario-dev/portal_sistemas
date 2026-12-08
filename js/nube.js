@@ -7,7 +7,7 @@
     var cfg = window.PIBE_NUBE || {};
     var BASE = String(cfg.databaseURL || '').replace(/\/+$/, '');
     var RAIZ = cfg.ruta || 'pibe';
-    var KEYS = ['PIBE_SYSTEM_DB_V14', 'gestor_correos_logistic_v2', 'gestor_correos_usuarios_v1'];
+    var KEYS = ['PIBE_SYSTEM_DB_V14', 'gestor_correos_logistic_v2', 'gestor_correos_usuarios_v1', 'gestor_correos_borrados_v1', 'pibe_permisos_v1', 'pibe_permisos_usuarios_v1'];
     var META_KEY = 'PIBE_SYNC_META';
     var ls = window.localStorage;
     var rawSet = Storage.prototype.setItem;
@@ -47,10 +47,45 @@
                 Object.keys(out).forEach(function (k) {
                     if (Array.isArray(l[k]) && Array.isArray(r[k])) out[k] = unirListas(l[k], r[k]);
                 });
+                // Registros eliminados ("lista:id"): no deben reaparecer al combinar
+                if (Array.isArray(l._borrados) || Array.isArray(r._borrados)) {
+                    var tomb = {};
+                    (l._borrados || []).concat(r._borrados || []).forEach(function (t) { tomb[t] = 1; });
+                    out._borrados = Object.keys(tomb);
+                    Object.keys(out).forEach(function (k) {
+                        if (k !== '_borrados' && Array.isArray(out[k])) out[k] = out[k].filter(function (x) { return !(x && typeof x === 'object' && x.id !== undefined && tomb[k + ':' + x.id]); });
+                    });
+                }
                 return JSON.stringify(out);
             }
         } catch (e) {}
         return localStr;
+    }
+
+    // ---------- registros eliminados que viven en otra llave (correos) ----------
+    var TOMB = { 'gestor_correos_logistic_v2': 'gestor_correos_borrados_v1' };
+    async function filtrarConBorrados(k, str) {
+        var tk = TOMB[k]; if (!tk) return str;
+        var ids = {};
+        try { JSON.parse(ls.getItem(tk) || '[]').forEach(function (i) { ids[i] = 1; }); } catch (e) {}
+        try { var r = await pedir(url(tk)); if (r && r.d) JSON.parse(r.d).forEach(function (i) { ids[i] = 1; }); } catch (e) {}
+        try { var arr = JSON.parse(str); if (Array.isArray(arr)) return JSON.stringify(arr.filter(function (x) { return !(x && ids[x.id]); })); } catch (e) {}
+        return str;
+    }
+    // Trae lo último de la nube y lo combina con lo local (se usa antes de "eliminar toda la base")
+    async function traerAhora(keys) {
+        if (!BASE) return;
+        for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            try {
+                var rem = await pedir(url(k));
+                if (rem && rem.d) {
+                    var local = ls.getItem(k);
+                    var comb = local === null ? rem.d : await filtrarConBorrados(k, mezclar(local, rem.d));
+                    rawSet.call(ls, k, comb);
+                }
+            } catch (e) {}
+        }
     }
 
     // ---------- subir ----------
@@ -67,7 +102,7 @@
                 if (rt !== null && rt !== (meta[k] && meta[k].t)) {          // otra persona guardó antes
                     var rem = await pedir(url(k));
                     if (rem && rem.d) {
-                        var comb = mezclar(local, rem.d);
+                        var comb = await filtrarConBorrados(k, mezclar(local, rem.d));
                         if (comb !== local) { rawSet.call(ls, k, comb); local = comb; }
                         avisarExternos();
                     }
@@ -103,7 +138,7 @@
                     return;
                 }
                 if (local !== null && (!m || m.dirty) && local !== rem.d) {  // hay datos locales sin subir: combinar
-                    rawSet.call(ls, k, mezclar(local, rem.d));
+                    rawSet.call(ls, k, await filtrarConBorrados(k, mezclar(local, rem.d)));
                     meta[k] = { t: rem.t, dirty: true }; subirDespues.push(k);
                 } else {
                     if (local !== rem.d) rawSet.call(ls, k, rem.d);
@@ -187,5 +222,5 @@
     setInterval(reintentar, 30000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { revisar(); reintentar(); } });
 
-    window.PibeCloud = { listo: cargarInicial().catch(function () {}), estado: function () { return estado; }, revisar: revisar, reintentar: reintentar, configurada: !!BASE };
+    window.PibeCloud = { traerAhora: traerAhora, listo: cargarInicial().catch(function () {}), estado: function () { return estado; }, revisar: revisar, reintentar: reintentar, configurada: !!BASE };
 })();

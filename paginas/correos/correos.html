@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
+<script src="../../js/guardia.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestor y Generador de Correos Electrónicos</title>
@@ -428,12 +429,21 @@ body.autenticado #sesion-info { display: flex; }
                 </div>
             </div>
 
+            <!-- Barra de eliminación (seleccionados / toda la base) -->
+            <div id="barra-borrado" class="hidden glass-panel px-4 py-3 rounded-xl flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                <label class="inline-flex items-center gap-2 text-slate-300 font-semibold cursor-pointer"><input type="checkbox" id="sel-todos" onchange="seleccionarTodosCorreos(this.checked)" class="w-4 h-4 accent-rose-500"> Seleccionar todo lo mostrado</label>
+                <span id="sel-contador" class="text-slate-400">0 seleccionados</span>
+                <button type="button" id="btn-borrar-sel" onclick="eliminarSeleccionadosCorreos()" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">🗑 Eliminar seleccionados</button>
+                <button type="button" onclick="eliminarTodoCorreos()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-rose-700/30 text-rose-200 border border-rose-500/50 hover:bg-rose-700/50 cursor-pointer">⚠ Eliminar toda la base</button>
+            </div>
+
             <!-- Tabla / Lista de Correos Electrónicos -->
             <div class="glass-card rounded-2xl overflow-hidden border border-slate-800/90">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-900/90 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="py-3.5 px-3 w-8"></th>
                                 <th class="py-3.5 px-4">Empresa / Proveedor</th>
                                 <th class="py-3.5 px-4">Correo Electrónico</th>
                                 <th class="py-3.5 px-4">Contraseña</th>
@@ -721,6 +731,7 @@ body.autenticado #sesion-info { display: flex; }
             if (saved) {
                 try {
                     emailsData = JSON.parse(saved);
+                    aplicarBorradosCorreos();
                     return;
                 } catch (e) {
                     console.error('Error al leer localStorage:', e);
@@ -1287,7 +1298,9 @@ body.autenticado #sesion-info { display: flex; }
                 const actions = (editar ? `<button type="button" onclick="openEditModal('${id}')" title="Editar" class="${iconBtn} text-sky-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : '')
                     + (eliminar ? `<button type="button" onclick="openDeleteModal('${id}')" title="Eliminar" class="${iconBtn} text-rose-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : '')
                     || '<span class="text-[11px] text-slate-600">Solo lectura</span>';
+                const casilla = eliminar ? `<input type="checkbox" class="w-4 h-4 accent-rose-500 cursor-pointer" ${seleccionCorreos.has(item.id) ? 'checked' : ''} onchange="alternarSeleccionCorreo('${id}', this.checked)">` : '';
                 return `<tr class="hover:bg-slate-800/30 transition">
+                    <td class="py-3 px-3">${casilla}</td>
                     <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${isCorp ? 'bg-emerald-500/15 text-[#52B043] border-emerald-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30'}">${escapeHTML(item.provider)}</span></td>
                     <td class="py-3 px-4"><div class="flex items-center gap-2"><span class="font-mono text-xs text-white break-all">${escapeHTML(item.email)}</span><button type="button" onclick="copyText('${escapeAttr(item.email)}', 'Correo')" title="Copiar correo" class="${iconBtn} text-slate-400"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button></div><span class="text-[10px] text-slate-500">${escapeHTML(detectAccountType(item))}</span></td>
                     <td class="py-3 px-4"><div class="flex items-center gap-2">${passCell}${passBtns}</div></td>
@@ -1298,6 +1311,7 @@ body.autenticado #sesion-info { display: flex; }
             }).join('');
 
             empty.classList.toggle('hidden', list.length > 0);
+            actualizarBarraBorrado(list);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -1316,6 +1330,88 @@ body.autenticado #sesion-info { display: flex; }
             if (!puede('verPass')) return showToast(MSG_SIN_PERMISO, 'error');
             if (visiblePasswords.has(id)) visiblePasswords.delete(id); else visiblePasswords.add(id);
             renderEmails();
+        }
+
+        // ==========================================
+        // ELIMINAR VARIOS / TODA LA BASE
+        // ==========================================
+        const BORRADOS_KEY = 'gestor_correos_borrados_v1';
+        const seleccionCorreos = new Set();
+
+        function leerBorradosCorreos() {
+            try { return new Set(JSON.parse(localStorage.getItem(BORRADOS_KEY) || '[]')); } catch (e) { return new Set(); }
+        }
+        // Los ids eliminados se recuerdan para que no reaparezcan al sincronizar con otra persona
+        function marcarBorradosCorreos(ids) {
+            const b = leerBorradosCorreos(); ids.forEach(i => b.add(i));
+            localStorage.setItem(BORRADOS_KEY, JSON.stringify(Array.from(b).slice(-3000)));
+        }
+        function aplicarBorradosCorreos() {
+            const b = leerBorradosCorreos();
+            if (b.size) emailsData = emailsData.filter(x => !b.has(x.id));
+        }
+
+        function actualizarBarraBorrado(lista) {
+            const barra = document.getElementById('barra-borrado');
+            const ok = !!usuarioActual && puede('eliminar') && emailsData.length > 0;
+            barra.classList.toggle('hidden', !ok);
+            if (!ok) return;
+            const vivos = new Set(emailsData.map(x => x.id));
+            Array.from(seleccionCorreos).forEach(i => { if (!vivos.has(i)) seleccionCorreos.delete(i); });
+            document.getElementById('sel-contador').textContent = `${seleccionCorreos.size} seleccionado${seleccionCorreos.size === 1 ? '' : 's'}`;
+            document.getElementById('btn-borrar-sel').disabled = seleccionCorreos.size === 0;
+            document.getElementById('sel-todos').checked = lista.length > 0 && lista.every(x => seleccionCorreos.has(x.id));
+        }
+
+        function alternarSeleccionCorreo(id, marcado) {
+            if (marcado) seleccionCorreos.add(id); else seleccionCorreos.delete(id);
+            actualizarBarraBorrado(getFilteredDataset());
+        }
+
+        function seleccionarTodosCorreos(marcado) {
+            getFilteredDataset().forEach(x => { if (marcado) seleccionCorreos.add(x.id); else seleccionCorreos.delete(x.id); });
+            renderEmails();
+        }
+
+        function descargarRespaldoCorreos() {
+            const blob = new Blob([JSON.stringify(emailsData, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'respaldo_correos_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
+        function borrarCorreos(ids) {
+            marcarBorradosCorreos(ids);
+            const set = new Set(ids);
+            emailsData = emailsData.filter(x => !set.has(x.id));
+            ids.forEach(i => { seleccionCorreos.delete(i); visiblePasswords.delete(i); });
+            saveToLocalStorage();
+            renderSubFilters();
+            renderEmails();
+        }
+
+        function eliminarSeleccionadosCorreos() {
+            if (!puede('eliminar')) return showToast(MSG_SIN_PERMISO, 'error');
+            const n = seleccionCorreos.size;
+            if (!n) return;
+            if (!confirm(`¿Eliminar ${n} cuenta${n === 1 ? '' : 's'} de correo seleccionada${n === 1 ? '' : 's'}?\n\nEsta acción no se puede deshacer.`)) return;
+            borrarCorreos(Array.from(seleccionCorreos));
+            showToast(`${n} cuenta${n === 1 ? '' : 's'} eliminada${n === 1 ? '' : 's'}.`, 'success');
+        }
+
+        async function eliminarTodoCorreos() {
+            if (!puede('eliminar')) return showToast(MSG_SIN_PERMISO, 'error');
+            const n = emailsData.length;
+            if (!n) return showToast('No hay cuentas que eliminar.', 'error');
+            const t = prompt(`Vas a eliminar TODA la base de correos (${n} cuentas).\nAntes se descargará un respaldo (.json).\n\nEscribe ELIMINAR para confirmar:`);
+            if (t === null || t.trim().toUpperCase() !== 'ELIMINAR') return showToast('Eliminación cancelada.', 'error');
+            // primero se trae lo último que hayan guardado otras personas, para eliminar de verdad todo lo que existe
+            if (window.PibeCloud) { await PibeCloud.traerAhora([STORAGE_KEY, BORRADOS_KEY]); loadFromLocalStorage(); }
+            descargarRespaldoCorreos();
+            borrarCorreos(emailsData.map(x => x.id));
+            showToast('Toda la base de correos fue eliminada.', 'success');
         }
 
         // ==========================================
@@ -1423,6 +1519,7 @@ body.autenticado #sesion-info { display: flex; }
         function confirmDelete() {
             if (!puede('eliminar')) return showToast(MSG_SIN_PERMISO, 'error');
             if (!deleteTargetId) return;
+            marcarBorradosCorreos([deleteTargetId]);
             emailsData = emailsData.filter(x => x.id !== deleteTargetId);
             visiblePasswords.delete(deleteTargetId);
             saveToLocalStorage();

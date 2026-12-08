@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permisos de Salida de Equipo de Cómputo</title>
+<link rel="manifest" href="../../manifest.json">
+<meta name="theme-color" content="#006837">
+<link rel="icon" href="../../imagenes/logos/Logos.png">
+<script src="../../js/config.js"></script>
+<script src="../../js/nube.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#090d16;color:#e2e8f0}
+.glass-card{background:rgba(15,23,42,.78);border:1px solid rgba(51,65,85,.8);border-radius:1rem}
+.brand-gradient{background:linear-gradient(135deg,#006837,#52B043)}
+.inp{width:100%;background:rgba(2,6,23,.7);border:1px solid #334155;border-radius:.75rem;padding:.6rem .8rem;color:#f1f5f9;font-size:.85rem}
+.inp:focus{outline:none;border-color:#52B043}
+.lbl{display:block;font-size:.72rem;font-weight:600;color:#cbd5e1;margin-bottom:.3rem}
+.btn{padding:.55rem 1rem;border-radius:.75rem;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid transparent}
+.btn-main{background:linear-gradient(135deg,#006837,#52B043);color:#fff}
+.btn-sec{background:#1e293b;color:#cbd5e1;border-color:#334155}
+.btn-sec:hover{background:#334155}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid}
+body:not(.autenticado) header, body:not(.autenticado) main{display:none!important}
+body.autenticado #login-overlay{display:none!important}
+#sesion-info{display:none;margin-left:auto;align-items:center;gap:10px}
+body.autenticado #sesion-info{display:flex}
+.pibe-btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
+.tab{padding:.5rem 1rem;border-radius:.75rem;font-size:.78rem;font-weight:700;cursor:pointer;color:#94a3b8}
+.tab:hover{color:#fff;background:rgba(30,41,59,.8)}
+.tab.on{background:linear-gradient(135deg,#006837,#52B043);color:#fff}
+.tipo-card{border:2px solid #334155;border-radius:.9rem;padding:.8rem 1rem;cursor:pointer;background:rgba(2,6,23,.5)}
+.tipo-card.on{border-color:#52B043;background:rgba(82,176,67,.12)}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(2,6,23,.8);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal.on{display:flex}
+.modal>div{max-height:92vh;overflow:auto;width:min(720px,100%)}
+canvas#pad{background:#fff;border-radius:.6rem;touch-action:none;width:100%;max-width:600px;cursor:crosshair}
+
+/* ===== FORMATO IMPRESO (réplica de FO-SIS-03/PR01) ===== */
+#vista-formato{display:none;background:#fff;color:#000;padding:16px}
+#vista-formato.on{display:block}
+.fo-barra{max-width:820px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap}
+.fo-hoja{max-width:820px;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:12px}
+.fo-caja{border:3px double #000;padding:0}
+.fo-head{display:flex;align-items:center;gap:14px;padding:8px 12px;border-bottom:3px double #000}
+.fo-head img{height:78px;width:auto}
+.fo-head h1{font-size:22px;font-weight:800;margin:0;color:#000}
+.fo-head p{font-size:11px;font-weight:700;margin:3px 0 0;letter-spacing:.2px}
+.fo-row{display:flex;align-items:stretch;border-bottom:3px double #000}
+.fo-permiso{margin:8px 12px;border:3px double #000;padding:4px 14px;font-weight:800;font-size:13px;text-align:center;min-width:250px;align-self:flex-start}
+.fo-fechas{margin-left:auto;padding:8px 12px;display:grid;grid-template-columns:auto 250px;gap:6px 10px;align-items:end;font-size:12px}
+.fo-line{border-bottom:1px solid #000;min-height:17px;padding:0 4px;font-weight:600}
+.fo-sec{border-bottom:3px double #000;padding:6px 12px}
+.fo-sec h3{margin:0 0 4px;font-size:12px;font-weight:800;text-transform:uppercase}
+.fo-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 10px;align-items:end}
+.fo-acc{display:flex;gap:26px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fo-box{display:inline-block;width:18px;height:18px;border:2px solid #000;vertical-align:middle;margin-left:4px;text-align:center;line-height:15px;font-weight:900;font-size:15px}
+.fo-obs{min-height:64px;border-bottom:1px solid #000;padding:2px 4px;white-space:pre-wrap;font-weight:600;background:repeating-linear-gradient(transparent 0 22px,#000 22px 23px)}
+.fo-firmas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:30px 12px 8px;text-align:center;font-size:11px}
+.fo-firmas .espacio{height:62px;border-bottom:1px solid #000;display:flex;align-items:flex-end;justify-content:center}
+.fo-firmas img{max-height:58px;max-width:100%}
+.fo-pie{display:flex;justify-content:space-between;padding:4px 12px;font-size:10px;font-weight:700;border-top:3px double #000}
+.fo-sello{margin:6px 12px;padding:4px 8px;border:1px dashed #000;font-size:10px;display:none}
+@page{size:letter portrait;margin:8mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#vista-formato){display:none!important}
+  #vista-formato{display:block!important;padding:0}
+  .no-print{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+body.rol-seguridad #pibe-nav a.back,body.rol-seguridad #pibe-fab{display:none!important}
+body.rol-seguridad #vista-formato{display:none!important}
+@media print{body.rol-seguridad{display:none!important}}
+body.viendo>*:not(#vista-formato):not(script):not(style){display:none!important}
+</style>
+</head>
+<body class="min-h-screen">
+<style>
+#pibe-nav{background:#0b1220;border-bottom:1px solid rgba(82,176,67,.35);font-family:Inter,system-ui,sans-serif}
+#pibe-nav .in{max-width:80rem;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#pibe-nav a.back,#pibe-fab{display:inline-flex;align-items:center;gap:8px;background:#006837;color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:999px;text-decoration:none;border:1px solid #52B043;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#pibe-nav a.back:hover,#pibe-fab:hover{background:#52B043;color:#04130a}
+#pibe-nav .t{color:#fff;font-weight:700;font-size:13px}#pibe-nav .d{color:#94a3b8;font-size:12px}
+#pibe-fab{position:fixed;left:16px;bottom:16px;z-index:60}
+@media(max-width:640px){#pibe-nav .d{display:none}}
+@media print{#pibe-nav,#pibe-fab{display:none!important}}
+</style>
+<div id="pibe-nav"><div class="in">
+<a class="back" href="../../index.html">← Volver al Inicio</a>
+<span class="t">Permisos de Salida</span><span class="d">Autoriza la salida de equipos de cómputo y regístrala con foto en vigilancia.</span>
+<span id="sesion-info"><span id="sesion-nombre" style="color:#cbd5e1;font-size:12px"></span><button type="button" id="btn-panel-usuarios" class="pibe-btn" style="display:none" onclick="irTab('usuarios')">👥 Usuarios</button><button type="button" class="pibe-btn" onclick="cerrarSesion()">Cerrar sesión</button></span></div></div>
+<a id="pibe-fab" href="../../index.html" title="Volver al Inicio">← Inicio</a>
+
+<!-- ACCESO -->
+<div id="login-overlay" class="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-[#090d16]">
+  <div class="glass-card w-full max-w-sm p-8">
+    <div class="flex flex-col items-center text-center mb-6">
+      <div class="h-16 w-12 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-lg mb-4"><img src="../../imagenes/logos/Logos.png" alt="PIBE LOGISTIC" class="h-full w-auto object-contain"></div>
+      <h2 class="text-xl font-extrabold text-white">Permisos de Salida</h2>
+      <p class="text-xs text-slate-400 mt-1">Sistemas y Seguridad de la Información</p>
+    </div>
+    <form id="login-form" onsubmit="iniciarSesion(event)" class="space-y-4">
+      <div><label class="lbl">Usuario</label><input type="text" id="login-user" required autocomplete="username" class="inp"></div>
+      <div><label class="lbl">Contraseña</label><input type="password" id="login-pass" required autocomplete="current-password" class="inp"></div>
+      <p id="login-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+      <button type="submit" class="btn btn-main w-full">Ingresar</button>
+    </form>
+  </div>
+</div>
+
+<header class="border-b border-slate-800/80 bg-slate-950/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center gap-4 justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl brand-gradient flex items-center justify-center text-xl shadow-lg">🛡️</div>
+      <div><h1 class="text-lg font-extrabold text-white leading-tight">Permisos de salida de equipo de cómputo</h1><p class="text-xs text-slate-400">FO-SIS-03/PR01 · Departamento de Sistemas y Seguridad de la Información</p></div>
+    </div>
+    <nav class="flex flex-wrap gap-1.5">
+      <button type="button" id="tab-nuevo" class="tab" onclick="irTab('nuevo')">➕ Nuevo permiso</button>
+      <button type="button" id="tab-lista" class="tab" onclick="irTab('lista')">📋 Permisos</button>
+      <button type="button" id="tab-usuarios" class="tab" onclick="irTab('usuarios')">👥 Usuarios</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+<!-- ===== NUEVO PERMISO ===== -->
+<section id="sec-nuevo" class="hidden glass-card p-5 sm:p-6">
+  <h2 class="text-base font-bold text-white mb-1">Generar permiso de salida</h2>
+  <p class="text-xs text-slate-400 mb-5">Al generarlo se guarda automáticamente. Después imprímelo, recaba las firmas y entrégalo a Seguridad.</p>
+  <form id="form-permiso" onsubmit="generarPermiso(event)" class="space-y-6">
+    <div>
+      <span class="lbl">Tipo de permiso *</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="tipo-card on" id="card-perm"><input type="radio" name="tipo" value="PERMANENTE" checked class="mr-2 accent-green-500" onchange="cambiarTipo()"><b>Permiso permanente</b><span class="block text-xs text-slate-400 mt-1">El equipo sale de forma continua (sin fecha de regreso).</span></label>
+        <label class="tipo-card" id="card-temp"><input type="radio" name="tipo" value="TEMPORAL" class="mr-2 accent-green-500" onchange="cambiarTipo()"><b>Permiso temporal</b><span class="block text-xs text-slate-400 mt-1">Eliges los días que se lo lleva (salida y regreso).</span></label>
+      </div>
+      <div id="bloque-temporal" class="hidden mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div><label class="lbl">Fecha y hora de salida *</label><input type="datetime-local" id="f-salida" class="inp" onchange="calcularDias()"></div>
+        <div><label class="lbl">Fecha y hora de regreso *</label><input type="datetime-local" id="f-regreso" class="inp" onchange="calcularDias()"></div>
+        <div class="text-sm"><span class="lbl">Días que se lo lleva</span><span id="txt-dias" class="inline-block px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-bold text-[#52B043]">—</span></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div><label class="lbl">Empresa (logo del formato)</label><select id="f-empresa" class="inp"><option value="PIBE">PIBE LOGISTIC</option><option value="CLOC">CLOC LOGISTIC</option></select></div>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-bold text-[#52B043] mb-3">Datos del empleado</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2"><label class="lbl">Nombre completo *</label><input type="text" id="f-nombre" required class="inp"></div>
+        <div><label class="lbl">Teléfono</label><input type="text" id="f-tel" class="inp"></div>
+        <div><label class="lbl">Departamento *</label><input type="text" id="f-depto" required class="inp"></div>
+        <div><label class="lbl">Jefe inmediato *</label><input type="text" id="f-jefe" required class="inp"></div>
+        <div><label class="lbl">Teléfono del jefe</label><input type="text" id="f-tel-jefe" class="inp"></div>
+        <div class="lg:col-span-3"><label class="lbl">Motivo de salida *</label><input type="text" id="f-motivo" required class="inp" placeholder="Ej. Trabajo remoto, reparación, visita a cliente..."></div>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-bold text-[#52B043] mb-3">Equipo asignado</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-3"><label class="lbl">Elegir del inventario (opcional: llena marca y serie)</label><select id="f-equipo-inv" class="inp" onchange="llenarDesdeInventario()"><option value="">— Escribir manualmente —</option></select></div>
+        <div><label class="lbl">Marca *</label><input type="text" id="f-marca" required class="inp"></div>
+        <div class="md:col-span-2"><label class="lbl">Número de serie *</label><input type="text" id="f-serie" required class="inp font-mono"></div>
+      </div>
+      <div class="mt-3"><span class="lbl">Accesorios</span>
+        <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <label class="inline-flex items-center gap-2"><input type="checkbox" id="a-cargador" class="w-4 h-4 accent-green-500"> Cargador</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" id="a-maletin" class="w-4 h-4 accent-green-500"> Maletín</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" id="a-mouse" class="w-4 h-4 accent-green-500"> Mouse</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" id="a-candado" class="w-4 h-4 accent-green-500"> Candado</label>
+        </div>
+      </div>
+    </div>
+
+    <div><label class="lbl">Observaciones</label><textarea id="f-obs" rows="3" class="inp"></textarea></div>
+
+    <div>
+      <h3 class="text-sm font-bold text-[#52B043] mb-1">Firma de autorización de Sistemas *</h3>
+      <p class="text-xs text-slate-400 mb-2">Autoriza: <b id="txt-autoriza" class="text-slate-200"></b>. Firma con el mouse o con el dedo.</p>
+      <canvas id="pad" width="600" height="180"></canvas>
+      <div class="flex flex-wrap items-center gap-3 mt-2">
+        <button type="button" class="btn btn-sec" onclick="limpiarFirma()">Borrar firma</button>
+        <button type="button" id="btn-firma-guardada" class="btn btn-sec hidden" onclick="usarFirmaGuardada()">Usar mi firma guardada</button>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="f-guardar-firma" class="w-4 h-4 accent-green-500"> Guardar esta firma como mi firma</label>
+      </div>
+    </div>
+
+    <div class="flex justify-end"><button type="submit" class="btn btn-main px-6 py-3 text-sm">✅ Generar y guardar permiso</button></div>
+  </form>
+</section>
+
+<!-- ===== LISTA ===== -->
+<section id="sec-lista" class="hidden glass-card overflow-hidden">
+  <div class="p-4 bg-slate-900/70 border-b border-slate-800 flex flex-wrap items-center gap-3 justify-between">
+    <h2 class="font-bold text-white text-sm">Permisos registrados <span id="cont-lista" class="text-xs font-normal text-slate-400"></span> <span id="uso-alm" class="text-[10px] font-normal ml-2"></span></h2>
+    <div class="flex flex-wrap gap-2">
+      <select id="filtro-estatus" class="inp !w-auto" onchange="renderLista()">
+        <option value="">Todos los estatus</option><option value="PENDIENTE">Pendientes de salida</option><option value="AUTORIZADO">Pueden salir / fuera</option><option value="REGRESO">Ya regresaron</option><option value="CANCELADO">Cancelados</option>
+      </select>
+      <select id="filtro-tipo" class="inp !w-auto" onchange="renderLista()"><option value="">Todos los tipos</option><option value="PERMANENTE">Permanentes</option><option value="TEMPORAL">Temporales</option></select>
+      <input type="text" id="filtro-buscar" onkeyup="renderLista()" placeholder="Buscar nombre, folio, serie..." class="inp !w-64">
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-xs">
+      <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400"><tr>
+        <th class="p-3">Folio</th><th class="p-3">Empleado</th><th class="p-3">Tipo</th><th class="p-3">Equipo</th><th class="p-3">Salida / Regreso</th><th class="p-3">Estatus</th><th class="p-3 text-right">Acciones</th>
+      </tr></thead>
+      <tbody id="tabla-permisos" class="divide-y divide-slate-800/70"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== USUARIOS ===== -->
+<section id="sec-usuarios" class="hidden glass-card p-5 sm:p-6 space-y-5">
+  <div><h2 class="text-base font-bold text-white">Usuarios del módulo</h2>
+    <p class="text-xs text-slate-400">Sistemas crea y autoriza permisos. Seguridad (vigilancia) registra la salida con foto. El administrador gestiona los usuarios.</p></div>
+  <form id="form-usuario" onsubmit="guardarUsuario(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+    <input type="hidden" id="u-id">
+    <div><label class="lbl">Nombre completo *</label><input type="text" id="u-nombre" required class="inp"></div>
+    <div><label class="lbl">Usuario *</label><input type="text" id="u-user" required autocomplete="off" class="inp"></div>
+    <div><label class="lbl">Contraseña *</label><input type="text" id="u-pass" autocomplete="off" class="inp font-mono"><p id="u-pass-hint" class="hidden text-[10px] text-slate-500 mt-1"></p></div>
+    <div><label class="lbl">Rol *</label><select id="u-rol" class="inp" onchange="alCambiarRol()">
+      <option value="SISTEMAS">Sistemas (crea y autoriza)</option><option value="SEGURIDAD">Seguridad / Vigilancia</option><option value="ADMIN">Administrador</option></select></div>
+    <div class="flex gap-2"><button type="button" class="btn btn-sec" onclick="cancelarUsuario()">Cancelar</button><button type="submit" id="btn-guardar-u" class="btn btn-main">Guardar usuario</button></div>
+  </form>
+  <div class="overflow-x-auto rounded-xl border border-slate-800">
+    <table class="w-full text-left text-xs">
+      <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400"><tr><th class="p-3">Nombre</th><th class="p-3">Usuario</th><th class="p-3">Rol</th><th class="p-3">Contraseña</th><th class="p-3">Firma</th><th class="p-3 text-right">Acciones</th></tr></thead>
+      <tbody id="tabla-usuarios" class="divide-y divide-slate-800/70"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<!-- ===== MODAL: REGISTRAR SALIDA (SEGURIDAD) ===== -->
+<div id="modal-salida" class="modal"><div class="glass-card p-5 sm:p-6 space-y-4">
+  <h3 class="text-base font-bold text-white">📷 Registrar salida · <span id="ms-folio" class="text-[#52B043]"></span></h3>
+  <p id="ms-resumen" class="text-xs text-slate-300"></p>
+  <div class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Toma una foto del formato impreso con <b>todas las firmas completas</b> (empleado, jefe inmediato, Sistemas y vigilancia). Al confirmar, el sistema marca que la persona <b>ya puede salir</b>.</div>
+  <div><label class="lbl">Foto del formato firmado *</label><input type="file" id="ms-foto" accept="image/*" capture="environment" onchange="previsualizarFoto(event)" class="inp"></div>
+  <div id="ms-preview" class="hidden"><img id="ms-img" class="max-h-72 rounded-xl border border-slate-700 mx-auto" alt=""><p id="ms-peso" class="text-[10px] text-slate-500 text-center mt-1"></p></div>
+  <div><label class="lbl">Notas de vigilancia (opcional)</label><input type="text" id="ms-notas" class="inp"></div>
+  <div class="flex justify-end gap-2"><button type="button" class="btn btn-sec" onclick="cerrarModal('modal-salida')">Cancelar</button><button type="button" id="ms-ok" class="btn btn-main" onclick="confirmarSalida()" disabled>✅ Confirmar: puede salir</button></div>
+</div></div>
+
+<!-- ===== MODAL: VER FOTO ===== -->
+<div id="modal-foto" class="modal"><div class="glass-card p-5 space-y-3">
+  <h3 class="text-base font-bold text-white">🖼️ Foto de salida · <span id="mf-folio" class="text-[#52B043]"></span></h3>
+  <img id="mf-img" class="w-full rounded-xl border border-slate-700" alt="Foto del formato firmado">
+  <p id="mf-info" class="text-xs text-slate-400"></p>
+  <div class="flex justify-end"><button type="button" class="btn btn-sec" onclick="cerrarModal('modal-foto')">Cerrar</button></div>
+</div></div>
+
+<!-- ===== FORMATO IMPRESO ===== -->
+<div id="vista-formato">
+  <div class="fo-barra no-print">
+    <button type="button" class="btn btn-main" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    <button type="button" class="btn btn-sec" onclick="cerrarFormato()" style="background:#e2e8f0;color:#0f172a">← Volver</button>
+  </div>
+  <div class="fo-hoja"><div class="fo-caja">
+    <div class="fo-head"><img id="fo-logo" src="../../imagenes/logos/Logos.png" alt="PIBE LOGISTIC">
+      <div><h1>Autorización de salida de equipo de cómputo</h1><p>DEPARTAMENTO DE SISTEMAS Y SEGURIDAD DE LA INFORMACIÓN</p></div></div>
+    <div class="fo-row">
+      <div class="fo-permiso" id="fo-tipo">PERMISO PERMANENTE</div>
+      <div class="fo-fechas"><span>Fecha y hora de salida</span><div class="fo-line" id="fo-salida"></div><span>Fecha y hora de entrada</span><div class="fo-line" id="fo-entrada"></div></div>
+    </div>
+    <div class="fo-sec"><h3>Datos del empleado</h3>
+      <div class="fo-grid">
+        <span>Nombre completo</span><div class="fo-line" id="fo-nombre"></div><span>Teléfono</span><div class="fo-line" id="fo-tel"></div>
+        <span>Departamento</span><div class="fo-line" id="fo-depto"></div><span>Motivo de salida</span><div class="fo-line" id="fo-motivo"></div>
+        <span>Jefe inmediato</span><div class="fo-line" id="fo-jefe"></div><span>Teléfono</span><div class="fo-line" id="fo-tel-jefe"></div>
+      </div></div>
+    <div class="fo-sec"><h3>Equipo asignado</h3>
+      <div class="fo-grid" style="grid-template-columns:auto 1fr auto 1fr"><span>Marca</span><div class="fo-line" id="fo-marca"></div><span>Número de serie</span><div class="fo-line" id="fo-serie"></div></div>
+      <h3 style="margin-top:8px">Accesorios</h3>
+      <div class="fo-acc">
+        <span>Cargador<span class="fo-box" id="fo-a-cargador"></span></span><span>Maletín<span class="fo-box" id="fo-a-maletin"></span></span>
+        <span>Mouse<span class="fo-box" id="fo-a-mouse"></span></span><span>Candado<span class="fo-box" id="fo-a-candado"></span></span>
+      </div></div>
+    <div class="fo-sec"><h3>Observaciones</h3><div class="fo-obs" id="fo-obs"></div></div>
+    <div class="fo-firmas">
+      <div><div class="espacio"></div>Nombre y firma del empleado<br><b id="fo-f-emp"></b></div>
+      <div><div class="espacio"></div>Nombre y firma jefe inmediato<br><b id="fo-f-jefe"></b></div>
+      <div><div class="espacio"><img id="fo-f-sis" alt=""></div>Autoriza · Sistemas<br><b id="fo-f-sis-nombre"></b></div>
+      <div><div class="espacio"></div>Personal de Vigilancia</div>
+    </div>
+    <div class="fo-sello" id="fo-sello"></div>
+    <div class="fo-pie"><span>Rev.2.0</span><span>Fecha de revisión: 27/Marzo/2026</span><span id="fo-folio-pie">FO-SIS-03/PR01</span></div>
+  </div></div>
+</div>
+<script>
+// =====================================================
+//  PERMISOS DE SALIDA DE EQUIPO DE CÓMPUTO
+// =====================================================
+const PERM_KEY = 'pibe_permisos_v1', USERS_KEY = 'pibe_permisos_usuarios_v1', SESSION_KEY = 'PIBE_PERMISOS_SESION', INV_KEY = 'PIBE_SYSTEM_DB_V14';
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let permisos = [], usuarios = [], usuario = null, fotoTmp = null, salidaId = null, equiposInv = [];
+
+// ---------- contraseñas (el administrador se guarda cifrado) ----------
+function sha256Hex(str) {
+    const K = [], H = [];
+    for (let p = 2, n = 0; n < 64; p++) {
+        let primo = true;
+        for (let i = 2; i * i <= p; i++) if (p % i === 0) { primo = false; break; }
+        if (primo) { if (n < 8) H[n] = (Math.pow(p, 0.5) % 1 * 4294967296) | 0; K[n++] = (Math.pow(p, 1 / 3) % 1 * 4294967296) | 0; }
+    }
+    const rr = (v, a) => (v >>> a) | (v << (32 - a));
+    const s = unescape(encodeURIComponent(str)), l = s.length, w = [];
+    for (let i = 0; i < l; i++) w[i >> 2] = (w[i >> 2] | 0) | (s.charCodeAt(i) << (24 - (i % 4) * 8));
+    w[l >> 2] = (w[l >> 2] | 0) | (0x80 << (24 - (l % 4) * 8));
+    w[(((l + 8) >> 6) + 1) * 16 - 1] = l * 8;
+    let h = H.slice(0, 8);
+    for (let j = 0; j < w.length; j += 16) {
+        const x = [];
+        for (let i = 0; i < 16; i++) x[i] = w[j + i] | 0;
+        for (let i = 16; i < 64; i++) {
+            const s0 = rr(x[i - 15], 7) ^ rr(x[i - 15], 18) ^ (x[i - 15] >>> 3), s1 = rr(x[i - 2], 17) ^ rr(x[i - 2], 19) ^ (x[i - 2] >>> 10);
+            x[i] = (x[i - 16] + s0 + x[i - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, hh] = h;
+        for (let i = 0; i < 64; i++) {
+            const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + x[i]) | 0;
+            const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        h = [h[0] + a | 0, h[1] + b | 0, h[2] + c | 0, h[3] + d | 0, h[4] + e | 0, h[5] + f | 0, h[6] + g | 0, h[7] + hh | 0];
+    }
+    return h.map(v => ('00000000' + (v >>> 0).toString(16)).slice(-8)).join('');
+}
+const cifrar = p => 'sha256$' + sha256Hex('PIBE::' + p);
+const estaCifrada = p => typeof p === 'string' && p.startsWith('sha256$');
+const verificar = (u, p) => u.rol === 'ADMIN' ? (estaCifrada(u.password) ? u.password === cifrar(p) : u.password === p) : u.password === p;
+
+// ---------- datos ----------
+function cargarDatos() {
+    try { permisos = JSON.parse(localStorage.getItem(PERM_KEY) || '[]'); } catch (e) { permisos = []; }
+    try { usuarios = JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch (e) { usuarios = []; }
+    if (!Array.isArray(permisos)) permisos = [];
+    if (!Array.isArray(usuarios)) usuarios = [];
+    if (!usuarios.some(u => u.username === 'admin')) usuarios.unshift({ id: 1, nombre: 'Administrador de Sistemas', username: 'admin', password: cifrar('admin123'), rol: 'ADMIN' });
+    usuarios.forEach(u => { if (u.rol === 'ADMIN' && !estaCifrada(u.password)) u.password = cifrar(u.password); });
+    guardarUsuarios();
+}
+function guardarUsuarios() { localStorage.setItem(USERS_KEY, JSON.stringify(usuarios)); }
+function guardarPermisos() {
+    try { localStorage.setItem(PERM_KEY, JSON.stringify(permisos)); return true; }
+    catch (e) { alert('El almacenamiento del navegador está lleno. No se pudo guardar: elimina fotos antiguas o descarga un respaldo.'); return false; }
+}
+const esAdmin = () => !!usuario && usuario.rol === 'ADMIN';
+const puedeCrear = () => !!usuario && (usuario.rol === 'ADMIN' || usuario.rol === 'SISTEMAS');
+const esSeguridad = () => !!usuario && usuario.rol === 'SEGURIDAD';
+const puedeVigilar = () => !!usuario && (usuario.rol === 'ADMIN' || usuario.rol === 'SEGURIDAD');
+const fmtFecha = iso => iso ? new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+// ---------- acceso ----------
+function iniciarAuth() {
+    const id = sessionStorage.getItem(SESSION_KEY);
+    usuario = id ? (usuarios.find(u => String(u.id) === String(id)) || null) : null;
+    if (usuario) aplicarSesion();
+}
+function iniciarSesion(e) {
+    e.preventDefault();
+    const nombre = $('login-user').value.trim().toLowerCase(), pass = $('login-pass').value;
+    const u = usuarios.find(x => x.username.toLowerCase() === nombre && verificar(x, pass));
+    if (!u) { $('login-error').textContent = 'Usuario o contraseña incorrectos.'; $('login-error').classList.remove('hidden'); return; }
+    $('login-error').classList.add('hidden');
+    sessionStorage.setItem(SESSION_KEY, String(u.id));
+    usuario = u; $('login-form').reset(); aplicarSesion();
+}
+function cerrarSesion() {
+    sessionStorage.removeItem(SESSION_KEY); usuario = null;
+    document.body.classList.remove('autenticado', 'viendo', 'rol-seguridad'); $('vista-formato').classList.remove('on');
+    setTimeout(() => $('login-user').focus(), 50);
+}
+function aplicarSesion() {
+    document.body.classList.add('autenticado');
+    document.body.classList.toggle('rol-seguridad', usuario.rol === 'SEGURIDAD');
+    const nombresRol = { ADMIN: 'Administrador', SISTEMAS: 'Sistemas', SEGURIDAD: 'Seguridad' };
+    $('sesion-nombre').textContent = `${usuario.nombre} · ${nombresRol[usuario.rol] || usuario.rol}`;
+    $('btn-panel-usuarios').style.display = esAdmin() ? 'inline-block' : 'none';
+    $('tab-nuevo').classList.toggle('hidden', !puedeCrear());
+    $('tab-usuarios').classList.toggle('hidden', !esAdmin());
+    $('txt-autoriza').textContent = usuario.nombre;
+    $('btn-firma-guardada').classList.toggle('hidden', !usuario.firma);
+    cargarEquiposInventario(); prepararPad(); cambiarTipo();
+    renderLista(); renderUsuarios();
+    irTab(puedeCrear() ? 'nuevo' : 'lista');
+}
+function irTab(t) {
+    if (t === 'nuevo' && !puedeCrear()) t = 'lista';
+    if (t === 'usuarios' && !esAdmin()) t = 'lista';
+    ['nuevo', 'lista', 'usuarios'].forEach(x => { $('sec-' + x).classList.toggle('hidden', x !== t); $('tab-' + x).classList.toggle('on', x === t); });
+    if (t === 'lista') renderLista();
+    if (t === 'usuarios') renderUsuarios();
+}
+
+// ---------- formulario de permiso ----------
+function cambiarTipo() {
+    const temp = document.querySelector('input[name=tipo]:checked').value === 'TEMPORAL';
+    $('bloque-temporal').classList.toggle('hidden', !temp);
+    $('f-salida').required = temp; $('f-regreso').required = temp;
+    $('card-perm').classList.toggle('on', !temp); $('card-temp').classList.toggle('on', temp);
+    calcularDias();
+}
+function diasEntre(a, b) {
+    if (!a || !b) return 0;
+    const d1 = new Date(a.slice(0, 10) + 'T00:00:00'), d2 = new Date(b.slice(0, 10) + 'T00:00:00');
+    return Math.floor((d2 - d1) / 86400000) + 1;
+}
+function calcularDias() {
+    const n = diasEntre($('f-salida').value, $('f-regreso').value);
+    $('txt-dias').textContent = n > 0 ? n + (n === 1 ? ' día' : ' días') : '—';
+}
+function cargarEquiposInventario() {
+    let lista = [];
+    try { lista = (JSON.parse(localStorage.getItem(INV_KEY) || '{}').inventario) || []; } catch (e) {}
+    equiposInv = lista.slice().sort((a, b) => String(a.idActivo).localeCompare(String(b.idActivo), 'es', { numeric: true }));
+    const sel = $('f-equipo-inv');
+    sel.innerHTML = '<option value="">— Escribir manualmente —</option>';
+    equiposInv.forEach((e, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${e.idActivo} · ${e.marca || ''} ${e.modelo || ''} · SN: ${e.serial || ''}`; sel.appendChild(o); });
+}
+function llenarDesdeInventario() {
+    const e = equiposInv[parseInt($('f-equipo-inv').value)];
+    if (!e) return;
+    $('f-marca').value = `${e.marca || ''} ${e.modelo || ''}`.trim();
+    $('f-serie').value = e.serial || '';
+}
+
+// ---------- firma ----------
+const cv = $('pad'), cx = cv.getContext('2d');
+let dibujando = false, hayFirma = false;
+function prepararPad() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.lineWidth = 2.6; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#000'; hayFirma = false; }
+function posPad(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
+cv.addEventListener('pointerdown', e => { dibujando = true; cv.setPointerCapture(e.pointerId); const p = posPad(e); cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + .1, p.y + .1); cx.stroke(); hayFirma = true; });
+cv.addEventListener('pointermove', e => { if (!dibujando) return; const p = posPad(e); cx.lineTo(p.x, p.y); cx.stroke(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { dibujando = false; }));
+function limpiarFirma() { prepararPad(); }
+function usarFirmaGuardada() {
+    if (!usuario || !usuario.firma) return;
+    const img = new Image();
+    img.onload = () => { prepararPad(); cx.drawImage(img, 0, 0, cv.width, cv.height); hayFirma = true; };
+    img.src = usuario.firma;
+}
+
+function generarPermiso(e) {
+    e.preventDefault();
+    if (!puedeCrear()) return alert('No tienes permiso para crear permisos.');
+    const tipo = document.querySelector('input[name=tipo]:checked').value;
+    let sal = '', reg = '', dias = 0;
+    if (tipo === 'TEMPORAL') {
+        sal = $('f-salida').value; reg = $('f-regreso').value;
+        if (!sal || !reg) return alert('Indica la fecha y hora de salida y de regreso.');
+        if (new Date(reg) <= new Date(sal)) return alert('La fecha de regreso debe ser posterior a la de salida.');
+        dias = diasEntre(sal, reg);
+    }
+    if (!hayFirma) return alert('Falta la firma de autorización de Sistemas.');
+    const firma = cv.toDataURL('image/png');
+    const max = permisos.reduce((m, p) => Math.max(m, parseInt(String(p.folio).replace(/\D/g, '')) || 0), 0);
+    const p = {
+        id: Date.now(), folio: 'SAL-' + String(max + 1).padStart(4, '0'), tipo, empresa: $('f-empresa').value,
+        salidaProg: sal, regresoProg: reg, dias,
+        nombre: $('f-nombre').value.trim(), telefono: $('f-tel').value.trim(), departamento: $('f-depto').value.trim(),
+        jefe: $('f-jefe').value.trim(), telefonoJefe: $('f-tel-jefe').value.trim(), motivo: $('f-motivo').value.trim(),
+        marca: $('f-marca').value.trim(), serie: $('f-serie').value.trim(),
+        accesorios: { cargador: $('a-cargador').checked, maletin: $('a-maletin').checked, mouse: $('a-mouse').checked, candado: $('a-candado').checked },
+        observaciones: $('f-obs').value.trim(),
+        firmaSistemas: firma, autorizadoPor: usuario.nombre, autorizadoPorId: usuario.id, creadoEn: new Date().toISOString(),
+        estatus: 'PENDIENTE', foto: null, fotoNotas: '', salidaEn: null, vigilante: '', entradaEn: null, entradaPor: ''
+    };
+    permisos.unshift(p);
+    if (!guardarPermisos()) { permisos.shift(); return; }
+    if ($('f-guardar-firma').checked) { usuario.firma = firma; guardarUsuarios(); $('btn-firma-guardada').classList.remove('hidden'); }
+    $('form-permiso').reset(); prepararPad(); cambiarTipo(); renderLista();
+    verPermiso(p.id);
+}
+
+// ---------- lista ----------
+const ESTATUS = {
+    PENDIENTE: ['Pendiente de firmas · aún NO puede salir', 'background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.4)'],
+    AUTORIZADO: ['✔ Verificado por Seguridad · PUEDE SALIR', 'background:rgba(82,176,67,.18);color:#86efac;border-color:rgba(82,176,67,.5)'],
+    REGRESO: ['Equipo regresó', 'background:rgba(56,189,248,.15);color:#7dd3fc;border-color:rgba(56,189,248,.4)'],
+    CANCELADO: ['Cancelado', 'background:rgba(244,63,94,.15);color:#fda4af;border-color:rgba(244,63,94,.4)'],
+    VENCIDO: ['⚠ Vencido: no ha regresado', 'background:rgba(220,38,38,.25);color:#fecaca;border-color:rgba(220,38,38,.6)']
+};
+function estatusEfectivo(p) {
+    if (p.tipo === 'TEMPORAL' && p.estatus === 'AUTORIZADO' && p.regresoProg && new Date() > new Date(p.regresoProg)) return 'VENCIDO';
+    return p.estatus;
+}
+function renderLista() {
+    if (!usuario) return;
+    const fe = $('filtro-estatus').value, ft = $('filtro-tipo').value, q = $('filtro-buscar').value.toLowerCase().trim();
+    const lista = permisos.filter(p => {
+        const ef = estatusEfectivo(p);
+        if (fe && !(ef === fe || (fe === 'AUTORIZADO' && ef === 'VENCIDO'))) return false;
+        if (ft && p.tipo !== ft) return false;
+        if (q && !`${p.folio} ${p.nombre} ${p.departamento} ${p.jefe} ${p.marca} ${p.serie} ${p.motivo}`.toLowerCase().includes(q)) return false;
+        return true;
+    });
+    $('cont-lista').textContent = `(${lista.length} de ${permisos.length})`;
+    let usados = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); usados += k.length + (localStorage.getItem(k) || '').length; }
+    const pct = Math.min(100, Math.round(usados / 5000000 * 100));
+    $('uso-alm').textContent = `Almacenamiento del navegador: ${pct}% usado` + (pct >= 80 ? ' · ¡casi lleno!' : '');
+    $('uso-alm').style.color = pct >= 80 ? '#fca5a5' : '#64748b';
+    const tb = $('tabla-permisos');
+    if (!lista.length) { tb.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-500">No hay permisos para mostrar.</td></tr>'; return; }
+    tb.innerHTML = lista.map(p => {
+        const ef = estatusEfectivo(p), [txt, st] = ESTATUS[ef] || ['', ''];
+        const btn = (cls, fn, t) => `<button type="button" onclick="${fn}('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer border ${cls}">${t}</button>`;
+        let acc = esSeguridad() ? '' : btn('bg-sky-500/15 text-sky-300 border-sky-500/35', 'verPermiso', '📄 Ver / imprimir');
+        if (p.foto && !esSeguridad()) acc += btn('bg-slate-800 text-slate-200 border-slate-600', 'verFoto', '🖼️ Foto');
+        if (puedeVigilar() && p.estatus === 'PENDIENTE') acc += btn('bg-[#52B043]/20 text-[#86efac] border-[#52B043]/50', 'abrirSalida', '📷 Registrar salida');
+        if ((puedeVigilar() || puedeCrear()) && p.tipo === 'TEMPORAL' && p.estatus === 'AUTORIZADO') acc += btn('bg-violet-500/15 text-violet-300 border-violet-500/40', 'registrarRegreso', '↩ Registrar regreso');
+        if (puedeCrear() && p.estatus === 'PENDIENTE') acc += btn('bg-rose-500/15 text-rose-300 border-rose-500/40', 'cancelarPermiso', 'Cancelar');
+        const fechas = p.tipo === 'TEMPORAL' ? `${fmtFecha(p.salidaProg)}<br><span class="text-slate-500">→ ${fmtFecha(p.regresoProg)} (${p.dias} d)</span>` : '<span class="text-slate-500">Sin fecha de regreso</span>';
+        const extra = p.salidaEn ? `<span class="block text-[10px] text-slate-500 mt-1">Salió: ${fmtFecha(p.salidaEn)} · ${esc(p.vigilante)}</span>` : '';
+        return `<tr class="hover:bg-slate-800/30">
+          <td class="p-3 font-mono font-bold text-[#52B043]">${esc(p.folio)}</td>
+          <td class="p-3"><b class="text-white">${esc(p.nombre)}</b>${esSeguridad() ? '' : `<span class="block text-slate-400">${esc(p.departamento)} · Jefe: ${esc(p.jefe)}</span><span class="block text-[10px] text-slate-500">Motivo: ${esc(p.motivo)}</span>`}</td>
+          <td class="p-3"><span class="chip" style="${p.tipo === 'PERMANENTE' ? 'background:rgba(99,102,241,.15);color:#a5b4fc;border-color:rgba(99,102,241,.4)' : 'background:rgba(251,146,60,.15);color:#fdba74;border-color:rgba(251,146,60,.4)'}">${p.tipo}</span></td>
+          <td class="p-3 text-slate-300">${esc(p.marca)}<span class="block font-mono text-[10px] text-slate-500">SN: ${esc(p.serie)}</span></td>
+          <td class="p-3 text-slate-300">${fechas}</td>
+          <td class="p-3"><span class="chip" style="${st}">${txt}</span>${extra}</td>
+          <td class="p-3"><div class="flex flex-wrap justify-end gap-1.5">${acc}</div></td></tr>`;
+    }).join('');
+}
+const buscar = id => permisos.find(p => String(p.id) === String(id));
+
+// ---------- formato ----------
+function verPermiso(id) {
+    if (esSeguridad()) return;   // Seguridad no puede ver ni imprimir el permiso
+    const p = buscar(id); if (!p) return;
+    $('fo-logo').src = p.empresa === 'CLOC' ? '../../imagenes/logos/Logo_Cloc.png' : '../../imagenes/logos/Logos.png';
+    $('fo-tipo').textContent = p.tipo === 'PERMANENTE' ? 'PERMISO PERMANENTE' : `PERMISO TEMPORAL · ${p.dias} ${p.dias === 1 ? 'día' : 'días'}`;
+    $('fo-salida').textContent = p.tipo === 'TEMPORAL' ? fmtFecha(p.salidaProg) : '';
+    $('fo-entrada').textContent = p.tipo === 'TEMPORAL' ? fmtFecha(p.regresoProg) : '';
+    const set = (i, v) => { $(i).textContent = v || ''; };
+    set('fo-nombre', p.nombre); set('fo-tel', p.telefono); set('fo-depto', p.departamento); set('fo-motivo', p.motivo);
+    set('fo-jefe', p.jefe); set('fo-tel-jefe', p.telefonoJefe); set('fo-marca', p.marca); set('fo-serie', p.serie); set('fo-obs', p.observaciones);
+    ['cargador', 'maletin', 'mouse', 'candado'].forEach(a => { $('fo-a-' + a).textContent = p.accesorios && p.accesorios[a] ? '✓' : ''; });
+    set('fo-f-emp', p.nombre); set('fo-f-jefe', p.jefe); set('fo-f-sis-nombre', p.autorizadoPor);
+    $('fo-f-sis').src = p.firmaSistemas || '';
+    $('fo-folio-pie').textContent = 'FO-SIS-03/PR01 · Folio ' + p.folio;
+    let sello = '';
+    if (p.estatus === 'CANCELADO') sello = 'PERMISO CANCELADO';
+    else if (p.salidaEn) sello = `✔ Salida verificada por vigilancia (${p.vigilante}) el ${fmtFecha(p.salidaEn)} · PUEDE SALIR` + (p.entradaEn ? ` · Regreso registrado el ${fmtFecha(p.entradaEn)}` : '');
+    $('fo-sello').textContent = sello; $('fo-sello').style.display = sello ? 'block' : 'none';
+    $('vista-formato').classList.add('on'); document.body.classList.add('viendo'); window.scrollTo(0, 0);
+}
+function cerrarFormato() { $('vista-formato').classList.remove('on'); document.body.classList.remove('viendo'); }
+
+// ---------- seguridad: salida con foto ----------
+function comprimirImagen(file) {
+    return new Promise((res, rej) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            let max = 1000, q = 0.58;
+            const hacer = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+            let d = hacer();
+            if (d.length > 260000) { max = 800; q = 0.45; d = hacer(); }
+            res(d);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('imagen')); };
+        img.src = url;
+    });
+}
+function abrirSalida(id) {
+    if (!puedeVigilar()) return;
+    const p = buscar(id); if (!p || p.estatus !== 'PENDIENTE') return;
+    salidaId = p.id; fotoTmp = null;
+    $('ms-folio').textContent = p.folio;
+    $('ms-resumen').textContent = `${p.nombre} · ${p.marca} · SN ${p.serie} · ${p.tipo === 'TEMPORAL' ? 'Temporal (' + p.dias + ' d)' : 'Permanente'}`;
+    $('ms-foto').value = ''; $('ms-notas').value = ''; $('ms-preview').classList.add('hidden'); $('ms-ok').disabled = true;
+    $('modal-salida').classList.add('on');
+}
+async function previsualizarFoto(e) {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+        fotoTmp = await comprimirImagen(f);
+        $('ms-img').src = fotoTmp; $('ms-peso').textContent = `Foto lista (${Math.round(fotoTmp.length / 1024)} KB)`;
+        $('ms-preview').classList.remove('hidden'); $('ms-ok').disabled = false;
+    } catch (err) { alert('No se pudo leer la imagen. Intenta con otra foto.'); }
+}
+function confirmarSalida() {
+    if (!puedeVigilar() || !fotoTmp) return;
+    const p = buscar(salidaId); if (!p) return;
+    p.foto = fotoTmp; p.fotoNotas = $('ms-notas').value.trim(); p.estatus = 'AUTORIZADO'; p.salidaEn = new Date().toISOString(); p.vigilante = usuario.nombre;
+    if (!guardarPermisos()) { p.foto = null; p.estatus = 'PENDIENTE'; p.salidaEn = null; p.vigilante = ''; return; }
+    cerrarModal('modal-salida'); renderLista();
+    alert(`Salida registrada.\n${p.nombre} YA PUEDE SALIR con el equipo.`);
+}
+function verFoto(id) {
+    if (esSeguridad()) return;
+    const p = buscar(id); if (!p || !p.foto) return;
+    $('mf-folio').textContent = p.folio; $('mf-img').src = p.foto;
+    $('mf-info').textContent = `Registrada por ${p.vigilante} el ${fmtFecha(p.salidaEn)}` + (p.fotoNotas ? ` · Notas: ${p.fotoNotas}` : '');
+    $('modal-foto').classList.add('on');
+}
+function cerrarModal(id) { $(id).classList.remove('on'); }
+function registrarRegreso(id) {
+    const p = buscar(id); if (!p || !(puedeVigilar() || puedeCrear())) return;
+    if (!confirm(`¿Registrar que el equipo de ${p.nombre} ya regresó?`)) return;
+    p.estatus = 'REGRESO'; p.entradaEn = new Date().toISOString(); p.entradaPor = usuario.nombre;
+    if (guardarPermisos()) renderLista();
+}
+function cancelarPermiso(id) {
+    const p = buscar(id); if (!p || !puedeCrear()) return;
+    if (!confirm(`¿Cancelar el permiso ${p.folio}?`)) return;
+    p.estatus = 'CANCELADO';
+    if (guardarPermisos()) renderLista();
+}
+
+// ---------- usuarios ----------
+function renderUsuarios() {
+    const tb = $('tabla-usuarios'); tb.innerHTML = '';
+    if (!esAdmin()) return;
+    const nombres = { ADMIN: 'Administrador', SISTEMAS: 'Sistemas', SEGURIDAD: 'Seguridad' };
+    usuarios.forEach(u => {
+        const pass = u.rol === 'ADMIN' ? '<span class="text-slate-400">🔒 Cifrada (oculta)</span>'
+            : `<span id="pw_${u.id}" data-v="0" class="font-mono text-amber-300">••••••••</span> <button type="button" class="ml-1 text-slate-400 hover:text-amber-300 cursor-pointer" onclick="verPass(${u.id})">👁</button>`;
+        const eliminar = (u.username === 'admin' || u.id === usuario.id) ? '' : `<button type="button" class="text-rose-300 font-semibold cursor-pointer" onclick="eliminarUsuario(${u.id})">Eliminar</button>`;
+        tb.insertAdjacentHTML('beforeend', `<tr class="hover:bg-slate-800/30"><td class="p-3 font-semibold text-white">${esc(u.nombre)}</td><td class="p-3 font-mono text-slate-300">${esc(u.username)}</td>
+          <td class="p-3"><span class="chip" style="background:#1e293b;color:#cbd5e1;border-color:#334155">${nombres[u.rol] || u.rol}</span></td><td class="p-3">${pass}</td>
+          <td class="p-3">${u.firma ? '<img src="' + u.firma + '" class="h-8 bg-white rounded" alt="">' : '<span class="text-slate-600">—</span>'}</td>
+          <td class="p-3 text-right"><div class="flex justify-end gap-3"><button type="button" class="text-sky-300 font-semibold cursor-pointer" onclick="editarUsuario(${u.id})">Editar</button>${eliminar}</div></td></tr>`);
+    });
+}
+function verPass(id) {
+    if (!esAdmin()) return;
+    const s = $('pw_' + id), u = usuarios.find(x => x.id === id); if (!s || !u) return;
+    const ver = s.dataset.v !== '1'; s.textContent = ver ? u.password : '••••••••'; s.dataset.v = ver ? '1' : '0';
+}
+function alCambiarRol() {
+    const adm = $('u-rol').value === 'ADMIN', id = $('u-id').value, prev = id ? usuarios.find(u => u.id === parseInt(id)) : null;
+    const conservable = !!(prev && prev.rol === 'ADMIN' && adm && estaCifrada(prev.password));
+    $('u-pass').required = !conservable; $('u-pass').placeholder = conservable ? 'Vacío = conservar la actual' : '';
+    $('u-pass-hint').classList.toggle('hidden', !adm); $('u-pass-hint').textContent = adm ? 'Se guarda cifrada (mín. 6 caracteres).' : '';
+    $('u-rol').disabled = !!(prev && (prev.username === 'admin' || prev.id === usuario.id));
+}
+function guardarUsuario(e) {
+    e.preventDefault();
+    if (!esAdmin()) return;
+    const id = $('u-id').value, prev = id ? usuarios.find(u => u.id === parseInt(id)) : null;
+    const rol = $('u-rol').value, user = $('u-user').value.trim();
+    if (prev && prev.username === 'admin' && (rol !== 'ADMIN' || user.toLowerCase() !== 'admin')) return alert('La cuenta principal "admin" no puede cambiar de rol ni de usuario.');
+    if (prev && prev.id === usuario.id && rol !== 'ADMIN') return alert('No puedes quitarte tu propio rol de administrador.');
+    if (usuarios.some(u => (!prev || u.id !== prev.id) && u.username.toLowerCase() === user.toLowerCase())) return alert('Ese usuario ya existe.');
+    let pass = $('u-pass').value.trim();
+    if (!pass) { if (prev && prev.rol === rol && rol === 'ADMIN' && estaCifrada(prev.password)) pass = prev.password; else return alert('Escribe una contraseña.'); }
+    else if (rol === 'ADMIN') { if (pass.length < 6) return alert('La contraseña de un administrador debe tener al menos 6 caracteres.'); pass = cifrar(pass); }
+    const datos = { id: prev ? prev.id : Date.now(), nombre: $('u-nombre').value.trim(), username: user, password: pass, rol, firma: prev ? prev.firma : undefined };
+    if (prev) { usuarios[usuarios.findIndex(u => u.id === prev.id)] = datos; if (usuario.id === datos.id) usuario = datos; } else usuarios.push(datos);
+    guardarUsuarios(); cancelarUsuario(); renderUsuarios();
+}
+function editarUsuario(id) {
+    const u = usuarios.find(x => x.id === id); if (!u || !esAdmin()) return;
+    $('u-id').value = u.id; $('u-nombre').value = u.nombre; $('u-user').value = u.username;
+    $('u-pass').value = u.rol === 'ADMIN' ? '' : u.password; $('u-rol').value = u.rol;
+    alCambiarRol(); $('btn-guardar-u').textContent = 'Actualizar usuario'; $('form-usuario').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function cancelarUsuario() { $('form-usuario').reset(); $('u-id').value = ''; $('btn-guardar-u').textContent = 'Guardar usuario'; alCambiarRol(); }
+function eliminarUsuario(id) {
+    const u = usuarios.find(x => x.id === id);
+    if (!esAdmin() || !u || u.username === 'admin' || u.id === usuario.id) return alert('Esta cuenta no se puede eliminar.');
+    if (!confirm(`¿Eliminar el acceso de "${u.nombre}"?`)) return;
+    usuarios = usuarios.filter(x => x.id !== id); guardarUsuarios(); renderUsuarios();
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+    await (window.PibeCloud && window.PibeCloud.listo);
+    cargarDatos(); iniciarAuth(); prepararPad();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarModal('modal-salida'); cerrarModal('modal-foto'); } });
+</script>
+</body>
+</html>

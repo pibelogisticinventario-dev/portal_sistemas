@@ -15,7 +15,8 @@ imagenes/
   iconos/                          ← Iconos de cada apartado e iconos de la app
 paginas/
   correos/correos.html             ← Inventario de correos
-  inventario/inventario.html       ← Inventario de equipos y responsivas
+  inventario/inventario.html       ← Inventario de equipos, teléfonos, llaves Yubikey y responsivas
+  permisos/permisos.html           ← Permisos de salida de equipo de cómputo (Sistemas y Seguridad)
 ```
 
 ## Guardar los datos para todos (IMPORTANTE)
@@ -52,6 +53,17 @@ Cómo funciona:
 - Ahí se guardan, entre otros, las contraseñas de las cuentas de correo y las de los usuarios normales (las de administrador van cifradas). El acceso con usuario y contraseña de la página protege la pantalla, **no** la base de datos.
 - Recomendado: usa un repositorio privado, no compartas la URL, haz respaldos con **Respaldo global (.json)** y, si manejarás información sensible, pide agregar autenticación real con Firebase Authentication y reglas que exijan inicio de sesión.
 
+## Permisos de salida de equipo de cómputo
+Página nueva (`paginas/permisos/`) con su propia lista de usuarios y tres roles:
+- **Sistemas:** genera el permiso (permanente, o temporal eligiendo salida y regreso), lo firma en pantalla y se guarda solo. Imprime el formato FO-SIS-03/PR01.
+- **Seguridad (vigilancia):** abre el permiso, toma una foto del formato con todas las firmas y confirma. El sistema marca que la persona **ya puede salir**. En los temporales también se registra el regreso.
+- **Administrador:** crea usuarios y puede hacer todo.
+
+Las fotos se comprimen (~100-250 KB cada una) y se guardan junto con el permiso. El navegador tiene un límite de unos 5 MB en total; la página muestra el porcentaje usado. Si vas a generar muchos permisos con foto, avísame para pasar las fotos a un almacenamiento aparte.
+
+## Eliminar registros
+En Correos y en el Inventario (equipos, teléfonos, llaves Yubikey y responsivas) hay casillas para **eliminar los seleccionados** o **eliminar toda la base**. Para borrar toda la base se pide escribir ELIMINAR y antes se descarga un respaldo (.json). Lo eliminado no reaparece al sincronizar con otras personas.
+
 ## Publicar en GitHub Pages
 1. Sube todo el contenido de esta carpeta a tu repositorio (el `index.html` queda en la raíz).
 2. **Settings → Pages → Deploy from a branch**, rama `main`, carpeta `/ (root)`.
@@ -63,3 +75,22 @@ Inventario y Correos tienen cada uno su lista de usuarios. El administrador inic
 ## Notas
 - Mantén las carpetas tal como están: las páginas buscan sus archivos con rutas relativas.
 - Los estilos e iconos de interfaz requieren internet.
+
+## 🎫 Tickets de Sistemas (`paginas/tickets/tickets.html`)
+
+**Esta es la liga que compartes con los usuarios y directivos** (no necesitan cuenta):
+`https://TU-USUARIO.github.io/TU-REPO/paginas/tickets/tickets.html`
+
+- **Público (sin cuenta):** captura nombre, plaza, contacto, elige la problemática (la prioridad es automática), describe y **adjunta de 1 a 3 fotos/capturas (obligatorio)**. Recibe un folio `SIS-AAAA-NNNNN` (contador atómico de Firebase, sin duplicados) y una **clave de seguimiento**. Con folio + clave consulta su ticket; los suyos quedan listados en su navegador. Solo la clave permite ver/cancelar un ticket propio.
+- **WhatsApp:** el solicitante captura su WhatsApp (10 dígitos). Al asignar, Sistemas elige **quién atiende y a qué hora** (el sistema no permite horas dentro del horario de comida de esa persona) y se abre WhatsApp con el mensaje listo (nombre de quien atiende, día y hora) para presionar **Enviar**. El usuario ve en "Mis solicitudes" quién lo atiende, la hora y el horario de comida para no interrumpir. El horario de comida de cada persona se captura en Usuarios.
+- **Seguridad (Permisos de salida):** solo ve folio/nombre/equipo y el botón **Registrar salida (foto)**. No puede ver ni imprimir el permiso ni ver las fotos guardadas.
+- **Personal de Sistemas (ADMIN / SISTEMAS)**: botón "Acceso Sistemas". Panel con todos los tickets, fotos, cambio de estatus con historial completo. Pueden **generar tickets a nombre de otra persona** (p. ej. un directivo), con foto opcional.
+- **Solo ADMIN:** Administración de tokens (crear/editar/desactivar/eliminar, categorías, prioridad) y Usuarios.
+- **Dashboard (Inicio), Inventario y Correos: solo el ADMIN de Sistemas.** Cualquier otra persona es enviada al formulario público de tickets. El acceso dura 8 h o hasta cerrar sesión.
+- **SEGURIDAD** (Permisos de salida) sigue restringido a Permisos de salida.
+- Acceso inicial: `admin` / `admin123` → **cámbiala al primer ingreso** (Usuarios → editar).
+
+### ⚠️ Límite de seguridad importante
+Todas las restricciones (dashboard solo admin, tickets ajenos, edición de tokens) se aplican **en el navegador**. Como el sitio es estático y las reglas de Firebase están abiertas (`pibe: .read/.write true`), alguien con conocimientos técnicos podría leer o modificar datos —incluidas las fotos— directamente. La protección real requiere **Firebase Authentication + reglas de seguridad**. Hasta entonces no uses el sistema para información sensible.
+
+> **Sobre WhatsApp:** un mensaje que llegue *solo*, sin presionar Enviar, requiere la API oficial de WhatsApp Business (Meta/Twilio) con un servidor o Cloud Function; un sitio estático en GitHub Pages no puede enviarlo por sí mismo. La solución actual abre el chat con el mensaje ya redactado.

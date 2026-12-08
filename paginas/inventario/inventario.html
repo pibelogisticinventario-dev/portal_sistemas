@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
+<script src="../../js/guardia.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Inventario y Responsivas | PIBE LOGISTIC</title>
@@ -124,7 +125,8 @@
 
         /* Mostrar la vista de formato en pantalla cuando se le quita 'hidden' */
         #vistaFormatoComputo:not(.hidden),
-        #vistaFormatoTelefono:not(.hidden) {
+        #vistaFormatoTelefono:not(.hidden),
+        #vistaFormatoYubikey:not(.hidden) {
             display: block !important;
         }
 
@@ -155,12 +157,14 @@
             }
 
             #vistaFormatoComputo, 
-            #vistaFormatoTelefono { 
+            #vistaFormatoTelefono,
+            #vistaFormatoYubikey { 
                 display: none !important; 
             }
 
             #vistaFormatoComputo.modo-impresion, 
-            #vistaFormatoTelefono.modo-impresion { 
+            #vistaFormatoTelefono.modo-impresion,
+            #vistaFormatoYubikey.modo-impresion { 
                 display: block !important; 
                 width: 100% !important;
                 margin: 0 !important;
@@ -181,6 +185,7 @@
 /* Oculta los botones de acciones que el usuario no tiene permitidas */
 body.sin-editar-computo [onclick^="editarActivo("], body.sin-eliminar-computo [onclick^="eliminarActivo("],
 body.sin-editar-telefonos [onclick^="editarTelefono("], body.sin-eliminar-telefonos [onclick^="eliminarTelefono("],
+body.sin-editar-yubikey [onclick^="editarYubikey("], body.sin-eliminar-yubikey [onclick^="eliminarYubikey("], body.sin-editar-resp_yubikey [onclick^="liberarResponsivaYubikey("],
 body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-editar-resp_telefonos [onclick^="liberarResponsivaTelefono("] { display: none !important; }
 </style>
 <style>
@@ -200,6 +205,13 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 #fondo-modal-edicion { display: none; position: fixed; inset: 0; z-index: 79; background: rgba(2,6,23,.78); backdrop-filter: blur(3px); }
 .modal-edicion-x { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 999px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; cursor: pointer; font-weight: 700; }
 .modal-edicion-x:hover { background: #334155; }
+</style>
+<style>
+.barra-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; background: rgba(15,23,42,.9); border-bottom: 1px solid rgba(244,63,94,.25); font-size: 12px; }
+.barra-sel .btn-sel { padding: 6px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; border: 1px solid rgba(244,63,94,.45); background: rgba(225,29,72,.18); color: #fda4af; }
+.barra-sel .btn-sel:hover:not(:disabled) { background: rgba(225,29,72,.32); }
+.barra-sel .btn-sel:disabled { opacity: .4; cursor: not-allowed; }
+.barra-sel .btn-todo { background: rgba(190,18,60,.35); color: #fecdd3; }
 </style>
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-[#52B043] selection:text-slate-950">
@@ -316,6 +328,12 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             </button>
             <button onclick="cambiarTab('tab-responsivas-telefonos')" id="btn-tab-responsivas-telefonos" class="hidden py-2 px-4 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 cursor-pointer transition">
                 <i class="fa-solid fa-file-contract text-[#52B043]"></i> Responsivas Teléfonos
+            </button>
+            <button onclick="cambiarTab('tab-yubikeys')" id="btn-tab-yubikeys" class="hidden py-2 px-4 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 cursor-pointer transition">
+                <i class="fa-solid fa-key"></i> Yubikey
+            </button>
+            <button onclick="cambiarTab('tab-responsivas-yubikey')" id="btn-tab-responsivas-yubikey" class="hidden py-2 px-4 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 cursor-pointer transition">
+                <i class="fa-solid fa-key"></i> Resp. Yubikey
             </button>
             <button onclick="cambiarTab('tab-admin-users')" id="btn-tab-admin-users" class="hidden py-2 px-4 text-xs font-bold rounded-xl text-purple-300 bg-purple-950/50 border border-purple-700/40 hover:bg-purple-900/60 flex items-center gap-2 cursor-pointer transition">
                 <i class="fa-solid fa-user-gear text-purple-400"></i> Módulo Administrador (Usuarios)
@@ -522,6 +540,12 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                             <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-200">
                                 <input type="checkbox" id="perm_resp_telefonos" class="w-4 h-4 accent-purple-500 rounded"> Resp. Teléfonos
                             </label>
+                            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-200">
+                                <input type="checkbox" id="perm_yubikey" class="w-4 h-4 accent-purple-500 rounded"> Yubikey (inventario)
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-200">
+                                <input type="checkbox" id="perm_resp_yubikey" class="w-4 h-4 accent-purple-500 rounded"> Resp. Yubikey
+                            </label>
                         </div>
                     </div>
 
@@ -539,6 +563,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                                     <tr class="border-t border-slate-800/80"><td class="p-2.5 font-semibold text-slate-200 whitespace-nowrap"><i class="fa-solid fa-mobile-screen-button text-purple-400 mr-1.5"></i>Teléfonos</td><td class="p-2.5 text-center"><input type="checkbox" id="act_telefonos_editar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center"><input type="checkbox" id="act_telefonos_eliminar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center"><input type="checkbox" id="act_telefonos_exportar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center"><input type="checkbox" id="act_telefonos_importar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td></tr>
                                     <tr class="border-t border-slate-800/80"><td class="p-2.5 font-semibold text-slate-200 whitespace-nowrap"><i class="fa-solid fa-file-signature text-purple-400 mr-1.5"></i>Resp. Cómputo (generar / liberar)</td><td class="p-2.5 text-center"><input type="checkbox" id="act_resp_computo_editar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td></tr>
                                     <tr class="border-t border-slate-800/80"><td class="p-2.5 font-semibold text-slate-200 whitespace-nowrap"><i class="fa-solid fa-file-contract text-purple-400 mr-1.5"></i>Resp. Teléfonos (generar / liberar)</td><td class="p-2.5 text-center"><input type="checkbox" id="act_resp_telefonos_editar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td></tr>
+                                <tr class="border-t border-slate-800/80"><td class="p-2.5 font-semibold text-slate-200 whitespace-nowrap"><i class="fa-solid fa-key text-purple-400 mr-1.5"></i>Yubikey (inventario)</td><td class="p-2.5 text-center"><input type="checkbox" id="act_yubikey_editar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center"><input type="checkbox" id="act_yubikey_eliminar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td></tr>
+                                <tr class="border-t border-slate-800/80"><td class="p-2.5 font-semibold text-slate-200 whitespace-nowrap"><i class="fa-solid fa-key text-purple-400 mr-1.5"></i>Resp. Yubikey (generar / liberar)</td><td class="p-2.5 text-center"><input type="checkbox" id="act_resp_yubikey_editar" class="w-4 h-4 accent-purple-500 rounded cursor-pointer"></td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td><td class="p-2.5 text-center text-slate-700">—</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1133,6 +1159,112 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             </div>
         </section>
 
+
+        <!-- TAB 5: INVENTARIO DE LLAVES YUBIKEY -->
+        <section id="tab-yubikeys" class="hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl border border-slate-800/90">
+                <h2 class="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center text-sm"><i class="fa-solid fa-key"></i></span>
+                    <span id="tituloFormYubikey">Registrar Llave Yubikey</span>
+                </h2>
+                <form id="formYubikey" onsubmit="guardarYubikey(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <input type="hidden" id="yk_id_internal">
+                    <div><label class="block font-semibold text-slate-300 mb-1">ID ACTIVO * <span class="text-[10px] font-normal text-[#52B043]">(se sugiere solo · editable)</span></label>
+                        <input type="text" id="yk_id" required placeholder="YUBI0001" class="w-full input-dark px-3 py-2 font-mono font-bold"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">TIPO</label><input type="text" id="yk_tipo" value="LLAVE" class="w-full input-dark px-3 py-2"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">MARCA *</label><input type="text" id="yk_marca" required value="YUBICO" class="w-full input-dark px-3 py-2"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">MODELO *</label><input type="text" id="yk_modelo" required value="Security Key C NFC" class="w-full input-dark px-3 py-2"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">SERIAL *</label><input type="text" id="yk_serial" required placeholder="Ej. 5060408465301" class="w-full input-dark px-3 py-2 font-mono"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">EMPRESA ASIGNADA *</label>
+                        <select id="yk_empresa" required class="w-full input-dark px-3 py-2 font-semibold"><option value="PIBE">PIBE LOGISTIC</option><option value="CLOC">CLOC LOGISTIC</option></select></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">PLAZA *</label>
+                        <select id="yk_plaza" required class="w-full input-dark px-3 py-2">
+                            <option value="">Seleccione Plaza...</option>
+                            <option value="CIUDAD DE MEXICO">CIUDAD DE MEXICO</option>
+                            <option value="MONTERREY">MONTERREY</option>
+                            <option value="VERACRUZ">VERACRUZ</option>
+                            <option value="GUADALAJARA">GUADALAJARA</option>
+                            <option value="MERIDA">MERIDA</option>
+                            <option value="CHIHUAHUA">CHIHUAHUA</option>
+                            <option value="SONORA">SONORA</option>
+                            <option value="TIJUANA">TIJUANA</option>
+                            <option value="VILLA HERMOSA">VILLA HERMOSA</option>
+                        </select></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1">ESTADO</label>
+                        <select id="yk_estado" class="w-full input-dark px-3 py-2"><option value="DISPONIBLE">DISPONIBLE</option><option value="ASIGNADO">ASIGNADO</option><option value="BAJA">BAJA</option></select></div>
+                    <div class="md:col-span-2 lg:col-span-3"><label class="block font-semibold text-slate-300 mb-1">OBSERVACIONES</label><input type="text" id="yk_obs" class="w-full input-dark px-3 py-2"></div>
+                    <div class="flex items-end justify-end gap-2.5">
+                        <button type="button" id="btnCancelarYk" onclick="cancelarEdicionYubikey()" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs py-2.5 px-4 rounded-xl cursor-pointer">Cancelar</button>
+                        <button type="submit" id="btnGuardarYk" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs py-2.5 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"><i class="fa-solid fa-save"></i> Guardar Llave</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass-card rounded-2xl border border-slate-800/90 overflow-hidden">
+                <div class="p-4 bg-slate-900/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-list text-amber-300"></i> Inventario de Llaves Yubikey <span id="contadorYk" class="text-xs font-normal text-slate-400"></span></h3>
+                    <input type="text" id="buscarYubikey" onkeyup="renderizarYubikeys()" placeholder="Buscar en cualquier columna: ID, serial, plaza, empresa, colaborador..." class="input-dark px-3 py-2 text-xs w-full sm:w-80">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-slate-900/90 text-slate-300 font-semibold uppercase text-[11px] border-b border-slate-800">
+                            <tr>
+                                <th class="p-2.5 cursor-pointer select-none hover:text-white" onclick="alternarOrden('yk')" title="Ordenar por número (clic para invertir)">ID ACTIVO <span id="flechaYk" class="text-[#52B043]">▲</span></th>
+                                <th class="p-2.5">Tipo</th><th class="p-2.5">Marca / Modelo</th><th class="p-2.5">Serial</th><th class="p-2.5">Plaza</th><th class="p-2.5">Estado</th><th class="p-2.5">Asignado a</th><th class="p-2.5 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaYubikeys" class="divide-y divide-slate-800/80 bg-slate-950/40"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: RESPONSIVAS DE LLAVES YUBIKEY -->
+        <section id="tab-responsivas-yubikey" class="hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl border border-slate-800/90">
+                <h2 class="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center text-sm"><i class="fa-solid fa-key"></i></span>
+                    Generar Responsiva de Llave NFC (Yubikey)
+                </h2>
+                <form id="formResponsivaYubikey" onsubmit="guardarResponsivaYubikey(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Nombre Completo del Colaborador *</label><input type="text" id="ryk_colaborador" required class="w-full input-dark px-3.5 py-2.5"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Cargo *</label><input type="text" id="ryk_cargo" required class="w-full input-dark px-3.5 py-2.5"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Usuario de Red</label><input type="text" id="ryk_usuario_red" class="w-full input-dark px-3.5 py-2.5 font-mono"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Área *</label><input type="text" id="ryk_area" required class="w-full input-dark px-3.5 py-2.5"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Correo Electrónico Corporativo</label><input type="text" id="ryk_correo" placeholder="Ej. klopez@pibelogistic.com" class="w-full input-dark px-3.5 py-2.5 font-mono"></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Seleccionar Llave Disponible *</label><select id="ryk_equipo" required class="w-full input-dark px-3.5 py-2.5"></select></div>
+                    <div><label class="block font-semibold text-slate-300 mb-1.5">Empresa de la responsiva (define el logo) *</label>
+                        <select id="ryk_empresa" required class="w-full input-dark px-3.5 py-2.5 font-semibold"><option value="PIBE">PIBE LOGISTIC</option><option value="CLOC">CLOC LOGISTIC</option></select></div>
+                    <div class="lg:col-span-2"><label class="block font-semibold text-slate-300 mb-1.5">Observaciones</label><input type="text" id="ryk_observaciones" placeholder="SE ENTREGA LLAVE SELLADA HE INSTALADA" class="w-full input-dark px-3.5 py-2.5"></div>
+                    <div class="lg:col-span-3 border-t border-slate-800 pt-3.5">
+                        <label class="block font-bold text-amber-300 mb-2.5">Software corporativo instalado (se imprime en la responsiva):</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+                            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-200"><input type="checkbox" id="ryk_sw_seckey" checked class="w-4 h-4 accent-amber-500 rounded"> Instalación de Security key</label>
+                            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-200"><input type="checkbox" id="ryk_sw_vpn" checked class="w-4 h-4 accent-amber-500 rounded"> Cisco AnyConnect VPN</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-end lg:col-span-3 pt-2 border-t border-slate-800/80">
+                        <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs py-2.5 px-6 rounded-xl shadow-lg flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-check"></i> Generar Responsiva Yubikey</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass-card rounded-2xl border border-slate-800/90 overflow-hidden">
+                <div class="p-4 bg-slate-900/80 border-b border-slate-800">
+                    <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-amber-300"></i> Histórico de Responsivas de Yubikey</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-slate-900/90 text-slate-300 font-semibold uppercase text-[11px] border-b border-slate-800">
+                            <tr><th class="p-3">Folio</th><th class="p-3">Colaborador</th><th class="p-3">Plaza</th><th class="p-3">Área / Cargo</th><th class="p-3">Llave Asignada</th><th class="p-3">Fecha Emisión</th><th class="p-3 text-center">Estatus de Firma</th><th class="p-3 text-center">Acciones</th></tr>
+                        </thead>
+                        <tbody id="tablaResponsivasYubikey" class="divide-y divide-slate-800/80 bg-slate-950/40"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
     </main>
 
     <!-- MODAL LOGIN -->
@@ -1272,6 +1404,112 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 <p class="font-bold text-xs uppercase mb-8">RECIBE DE CONFORMIDAD</p>
                 <div class="border-t border-black pt-1">
                     <p id="vc_firma_nombre" class="font-bold text-xs uppercase"></p>
+                    <p class="text-[10px] text-slate-500">Nombre y Firma / Fecha: __________________</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center no-print flex justify-center gap-4">
+            <button onclick="window.print()" class="brand-gradient brand-gradient-hover text-white px-5 py-2.5 rounded-xl text-xs font-sans font-bold flex items-center gap-2 shadow-lg cursor-pointer">
+                <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+            </button>
+            <button onclick="cerrarVistaFormato()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl text-xs font-sans font-bold shadow cursor-pointer">
+                Volver al Panel
+            </button>
+        </div>
+    </div>
+
+    <!-- FORMATO DE RESPONSIVA DE LLAVE NFC (YUBIKEY) -->
+    <div id="vistaFormatoYubikey" class="hidden print-only max-w-4xl mx-auto p-6 bg-white text-black font-sans text-xs border border-slate-300 my-6 rounded-lg shadow-2xl">
+        <div class="flex items-center justify-between border-b-2 border-green-700 pb-3 mb-4">
+            <div class="flex items-center gap-3">
+                <img id="vy_logo" src="../../imagenes/logos/Logos.png" alt="PIBE LOGISTIC" class="h-14 w-auto max-w-[180px] object-contain print:max-h-12 border-0 outline-none shadow-none">
+            </div>
+            <div class="text-center flex-1">
+                <h1 class="text-base font-extrabold pibe-green-text tracking-wide uppercase">FORMATO DE ASIGNACIÓN Y RESPONSIVA DE LLAVE NFC</h1>
+            </div>
+            <div class="text-right text-[10px] text-slate-600">
+                <p><strong>Folio:</strong> <span id="vy_folio"></span></p>
+                <p><strong>Fecha:</strong> <span id="vy_fecha"></span></p>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="pibe-green-header font-bold text-center py-1 uppercase tracking-wider mb-1">
+                DATOS DEL COLABORADOR
+            </div>
+            <table class="w-full border-collapse border border-black text-xs">
+                <tr>
+                    <td class="border border-black p-1 bg-slate-100 font-bold w-1/6">Nombre:</td>
+                    <td id="vy_nombre" class="border border-black p-1 w-2/6"></td>
+                    <td class="border border-black p-1 bg-slate-100 font-bold w-1/6">Cargo:</td>
+                    <td id="vy_cargo" class="border border-black p-1 w-2/6"></td>
+                </tr>
+                <tr>
+                    <td class="border border-black p-1 bg-slate-100 font-bold">Usuario de Red:</td>
+                    <td id="vy_usuario_red" class="border border-black p-1"></td>
+                    <td class="border border-black p-1 bg-slate-100 font-bold">Área:</td>
+                    <td id="vy_area" class="border border-black p-1"></td>
+                </tr>
+                <tr>
+                    <td class="border border-black p-1 bg-slate-100 font-bold">Correo:</td>
+                    <td id="vy_correo" class="border border-black p-1"></td>
+                    <td class="border border-black p-1 bg-slate-100 font-bold">Plaza:</td>
+                    <td id="vy_plaza" class="border border-black p-1 font-bold"></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="mb-4">
+            <div class="pibe-green-header font-bold text-center py-1 uppercase tracking-wider mb-1">
+                ESPECIFICACIONES DE HARDWARE
+            </div>
+            <table class="w-full border-collapse border border-black text-center text-xs">
+                <tr class="pibe-green-header font-bold uppercase text-[10px]">
+                    <td class="border border-black p-1">TIPO</td><td class="border border-black p-1">MARCA</td><td class="border border-black p-1">MODELO</td><td class="border border-black p-1">SERIAL</td>
+                </tr>
+                <tr>
+                    <td id="vy_tipo" class="border border-black p-1"></td><td id="vy_marca" class="border border-black p-1"></td><td id="vy_modelo" class="border border-black p-1"></td><td id="vy_serial" class="border border-black p-1"></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="mb-4">
+            <div class="pibe-green-header font-bold text-center py-1 uppercase tracking-wider mb-1">
+                SOFTWARE CORPORATIVO INSTALADO
+            </div>
+            <table id="vy_software_tabla" class="w-full border-collapse border border-black text-xs"></table>
+        </div>
+
+        <div class="mb-4">
+            <div class="pibe-green-header font-bold text-center py-1 uppercase tracking-wider mb-1">OBSERVACIONES</div>
+            <div id="vy_observaciones" class="border border-black p-2 min-h-[40px] text-xs font-semibold"></div>
+        </div>
+
+
+        <div class="mb-4 grid grid-cols-3 border border-black text-center text-[9px]">
+            <div class="border-r border-black p-1.5"><p class="font-semibold">Formato para solicitud de SOPORTE</p><p class="underline text-blue-800">https://forms.gle/wBG3h2zKrYAiUh3n7</p></div>
+            <div class="border-r border-black p-1.5"><p class="font-semibold">Formato para solicitud de nuevo SOFTWARE</p><p class="underline text-blue-800">https://forms.gle/K873LezTDnrEW52WA</p></div>
+            <div class="p-1.5"><p class="font-semibold">Formato solicitud de ACCESOS</p><p class="underline text-blue-800">https://forms.gle/F4Bnn4NgLT8vz1yz7</p></div>
+        </div>
+
+        <div class="mb-6 border border-black p-2 text-[9px] italic leading-tight text-slate-700 text-justify">
+            <p class="font-bold text-center not-italic uppercase mb-1">TÉRMINOS, CONDICIONES Y RESPONSABILIDAD</p>
+            Certifico que los elementos detallados en el presente documento me han sido entregados para mi cuidado y custodia con el propósito de cumplir con las tareas y asignaciones propias de mi cargo en la empresa, siendo estos de mi única y exclusiva responsabilidad. Me comprometo a usar correctamente los recursos, y solo para los fines establecidos, a no instalar ni permitir la instalación de software por personal ajeno al grupo interno de trabajo de soporte de DSSI. De igual manera me obligo a reportar de inmediato cualquier daño o extravío del activo asignado, haciéndose responsable del costo del equipo por daño o extravío del componente entregado.
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 text-center pt-8 border-t border-black">
+            <div>
+                <p class="font-bold text-xs uppercase mb-8">ENTREGA DE EQUIPO</p>
+                <div class="border-t border-black pt-1">
+                    <p class="font-bold text-xs">ING. AARON URIEL LANDEROS ROA</p>
+                    <p class="text-[10px] text-slate-500">Área: SISTEMAS</p>
+                </div>
+            </div>
+            <div>
+                <p class="font-bold text-xs uppercase mb-8">RECIBE DE CONFORMIDAD</p>
+                <div class="border-t border-black pt-1">
+                    <p id="vy_firma_nombre" class="font-bold text-xs uppercase"></p>
                     <p class="text-[10px] text-slate-500">Nombre y Firma / Fecha: __________________</p>
                 </div>
             </div>
@@ -1523,7 +1761,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             inventario: [],
             telefonos: [],
             responsivasComputo: [],
-            responsivasTelefonos: []
+            responsivasTelefonos: [],
+            yubikeys: [],
+            responsivasYubikey: []
         };
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -1549,7 +1789,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             computo: ['editar', 'eliminar', 'exportar', 'importar'],
             telefonos: ['editar', 'eliminar', 'exportar', 'importar'],
             resp_computo: ['editar'],
-            resp_telefonos: ['editar']
+            resp_telefonos: ['editar'],
+            yubikey: ['editar', 'eliminar'],
+            resp_yubikey: ['editar']
         };
 
         // ¿El usuario activo puede hacer 'accion' en 'area'?  (el ADMIN siempre; usuarios sin acciones guardadas conservan acceso total en sus áreas)
@@ -1563,11 +1805,11 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
         }
 
         function aplicarAcciones() {
-            ['computo', 'telefonos', 'resp_computo', 'resp_telefonos'].forEach(a => {
+            ['computo', 'telefonos', 'resp_computo', 'resp_telefonos', 'yubikey', 'resp_yubikey'].forEach(a => {
                 document.body.classList.toggle('sin-editar-' + a, !puede(a, 'editar'));
                 document.body.classList.toggle('sin-eliminar-' + a, !puede(a, 'eliminar'));
             });
-            [['formActivo', 'computo'], ['formTelefono', 'telefonos'], ['formResponsivaComputo', 'resp_computo'], ['formResponsivaTelefono', 'resp_telefonos']].forEach(([id, area]) => {
+            [['formActivo', 'computo'], ['formTelefono', 'telefonos'], ['formResponsivaComputo', 'resp_computo'], ['formResponsivaTelefono', 'resp_telefonos'], ['formYubikey', 'yubikey'], ['formResponsivaYubikey', 'resp_yubikey']].forEach(([id, area]) => {
                 const f = document.getElementById(id), card = f && f.closest('.glass-card');
                 if (card) card.classList.toggle('hidden', !puede(area, 'editar'));
             });
@@ -1663,13 +1905,13 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 
         // --- ID ACTIVO / NO. CONSECUTIVO AUTOMÁTICOS Y CONTRASEÑAS GENERADAS ---
         // Continúa desde el último registro con formato PIBE + número (PIBE0001, PIBE0002... / PIBE00001, PIBE00002...)
-        function siguienteConsecutivo(lista, campo, digitos) {
+        function siguienteConsecutivo(lista, campo, digitos, prefijo = 'PIBE') {
             let max = 0;
             (lista || []).forEach(it => {
-                const m = /^PIBE(\d+)$/i.exec(String(it[campo] || '').trim());
+                const m = new RegExp('^' + prefijo + '(\\d+)$', 'i').exec(String(it[campo] || '').trim());
                 if (m) max = Math.max(max, parseInt(m[1], 10));
             });
-            return 'PIBE' + String(max + 1).padStart(digitos, '0');
+            return prefijo + String(max + 1).padStart(digitos, '0');
         }
 
         function generarPassword(largo = 12) {
@@ -1732,13 +1974,13 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 document.body.style.overflow = '';
             }
         }
-        function cancelarModalEdicion(formId) { if (formId === 'formActivo') cancelarEdicion(); else cancelarEdicionTelefono(); }
+        function cancelarModalEdicion(formId) { if (formId === 'formActivo') cancelarEdicion(); else if (formId === 'formYubikey') cancelarEdicionYubikey(); else cancelarEdicionTelefono(); }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') Object.keys(modalEdicion).forEach(cancelarModalEdicion); });
 
         // --- ORDEN NUMÉRICO (PIBE0001, PIBE0002... / PIBE00001, PIBE00002...) ---
         let ordenInv = 'asc', ordenTel = 'asc';
         function compararConsecutivo(a, b, orden) {
-            const num = t => { const m = /^PIBE(\d+)$/i.exec(String(t || '').trim()); return m ? parseInt(m[1], 10) : null; };
+            const num = t => { const m = /^[A-Za-z]+(\d+)$/.exec(String(t || '').trim()); return m ? parseInt(m[1], 10) : null; };
             const na = num(a), nb = num(b);
             let r;
             if (na !== null && nb !== null) r = na - nb;
@@ -1748,7 +1990,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             return orden === 'desc' ? -r : r;
         }
         function alternarOrden(tipo) {
-            if (tipo === 'inv') { ordenInv = ordenInv === 'asc' ? 'desc' : 'asc'; renderizarInventario(); }
+            if (tipo === 'yk') { ordenYk = ordenYk === 'asc' ? 'desc' : 'asc'; renderizarYubikeys(); }
+            else if (tipo === 'inv') { ordenInv = ordenInv === 'asc' ? 'desc' : 'asc'; renderizarInventario(); }
             else { ordenTel = ordenTel === 'asc' ? 'desc' : 'asc'; renderizarTelefonos(); }
         }
 
@@ -1784,7 +2027,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             el.style.color = cloc ? '#f87171' : '#52B043';
             el.style.backgroundColor = cloc ? 'rgba(200,0,0,.12)' : 'rgba(82,176,67,.10)';
         }
-        const SELECTS_EMPRESA = ['inv_empresa', 'tel_empresa', 'resp_comp_empresa', 'resp_tel_empresa'];
+        const SELECTS_EMPRESA = ['inv_empresa', 'tel_empresa', 'resp_comp_empresa', 'resp_tel_empresa', 'yk_empresa', 'ryk_empresa'];
         function pintarTodosSelectEmpresa() { SELECTS_EMPRESA.forEach(pintarSelectEmpresa); }
         document.addEventListener('change', e => { if (SELECTS_EMPRESA.includes(e.target.id)) pintarSelectEmpresa(e.target.id); });
         document.addEventListener('reset', () => setTimeout(pintarTodosSelectEmpresa, 0), true);
@@ -1805,7 +2048,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
         // Cambia el logo y el color del formato de responsiva según la empresa
         function aplicarMarcaFormato(contenedorId, empresa) {
             const k = empresaDe(empresa), cont = document.getElementById(contenedorId);
-            const logo = document.getElementById(contenedorId === 'vistaFormatoComputo' ? 'vc_logo' : 'vt_logo');
+            const logo = document.getElementById(contenedorId === 'vistaFormatoComputo' ? 'vc_logo' : (contenedorId === 'vistaFormatoYubikey' ? 'vy_logo' : 'vt_logo'));
             cont.classList.toggle('tema-cloc', k === 'CLOC');
             if (logo) { logo.src = EMPRESAS[k].logo; logo.alt = EMPRESAS[k].nombre; }
         }
@@ -1816,7 +2059,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             emp.value = empresaDe(item && item.empresa);
             pintarSelectEmpresa(empresaId);
         }
-        [['resp_comp_equipo', 'resp_comp_empresa', 'inventario'], ['resp_tel_equipo', 'resp_tel_empresa', 'telefonos']].forEach(([sel, emp, lista]) => {
+        [['resp_comp_equipo', 'resp_comp_empresa', 'inventario'], ['resp_tel_equipo', 'resp_tel_empresa', 'telefonos'], ['ryk_equipo', 'ryk_empresa', 'yubikeys']].forEach(([sel, emp, lista]) => {
             const el = document.getElementById(sel);
             const sync = () => sincronizarEmpresaResp(sel, emp, lista);
             el.addEventListener('change', sync);
@@ -1890,7 +2133,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
         }
 
         function marcarPermisos(valor) {
-            ['perm_dashboard', 'perm_computo', 'perm_telefonos', 'perm_resp_computo', 'perm_resp_telefonos']
+            ['perm_dashboard', 'perm_computo', 'perm_telefonos', 'perm_resp_computo', 'perm_resp_telefonos', 'perm_yubikey', 'perm_resp_yubikey']
                 .forEach(id => { document.getElementById(id).checked = valor; });
         }
 
@@ -1908,6 +2151,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             if (data) {
                 try {
                     db = JSON.parse(data);
+                    ['inventario', 'telefonos', 'responsivasComputo', 'responsivasTelefonos', 'yubikeys', 'responsivasYubikey'].forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
                     if (!db.usuarios || db.usuarios.length === 0) {
                         db.usuarios = [{
                             id: 1,
@@ -1933,9 +2177,11 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 try { const o = JSON.parse(sesion); idSesion = (o && typeof o === 'object') ? o.id : o; } catch (e) {}
                 usuarioActual = db.usuarios.find(u => String(u.id) === String(idSesion)) || null;
             }
+            tomarInstantanea();
         }
 
         function guardarDB() {
+            registrarBorrados();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
             renderizarDashboard();
             renderizarInventario();
@@ -1945,6 +2191,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             renderizarUsuarios();
             actualizarSelectEquiposComputo();
             actualizarSelectEquiposTelefonos();
+            renderizarYubikeys();
+            renderizarResponsivasYubikey();
+            actualizarSelectYubikeys();
         }
 
         // --- AUTENTICACIÓN Y ROLES ---
@@ -1991,11 +2240,13 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const btnTel = document.getElementById('btn-tab-telefonos');
             const btnRespComp = document.getElementById('btn-tab-responsivas-computo');
             const btnRespTel = document.getElementById('btn-tab-responsivas-telefonos');
+            const btnYk = document.getElementById('btn-tab-yubikeys');
+            const btnRespYk = document.getElementById('btn-tab-responsivas-yubikey');
             const btnAdmin = document.getElementById('btn-tab-admin-users');
 
             const seccionExcel = document.getElementById('seccionExcelOps');
 
-            [btnDash, btnComp, btnTel, btnRespComp, btnRespTel, btnAdmin].forEach(b => b && b.classList.add('hidden'));
+            [btnDash, btnComp, btnTel, btnRespComp, btnRespTel, btnYk, btnRespYk, btnAdmin].forEach(b => b && b.classList.add('hidden'));
 
             if (!usuarioActual) {
                 txtUser.textContent = "Invitado";
@@ -2017,9 +2268,10 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             btnAuth.className = "bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/50 text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer";
 
             aplicarAcciones();
+            if (typeof SEL_CFG !== 'undefined') Object.keys(SEL_CFG).forEach(f => window[f]());   // vuelve a pintar las tablas según los permisos
 
             if (usuarioActual.rol === 'ADMIN') {
-                [btnDash, btnComp, btnTel, btnRespComp, btnRespTel, btnAdmin].forEach(b => b && b.classList.remove('hidden'));
+                [btnDash, btnComp, btnTel, btnRespComp, btnRespTel, btnYk, btnRespYk, btnAdmin].forEach(b => b && b.classList.remove('hidden'));
                 cambiarTab(tabDesdeHash() || 'tab-dashboard');
                 return;
             }
@@ -2030,18 +2282,24 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const tieneTel = Boolean(p.telefonos);
             const tieneRespComp = Boolean(p.resp_computo);
             const tieneRespTel = Boolean(p.resp_telefonos);
+            const tieneYk = Boolean(p.yubikey);
+            const tieneRespYk = Boolean(p.resp_yubikey);
 
             if (tieneDash) btnDash.classList.remove('hidden');
             if (tieneComp) btnComp.classList.remove('hidden');
             if (tieneTel) btnTel.classList.remove('hidden');
             if (tieneRespComp) btnRespComp.classList.remove('hidden');
             if (tieneRespTel) btnRespTel.classList.remove('hidden');
+            if (tieneYk) btnYk.classList.remove('hidden');
+            if (tieneRespYk) btnRespYk.classList.remove('hidden');
 
             if (tieneDash) cambiarTab('tab-dashboard');
             else if (tieneTel) cambiarTab('tab-telefonos');
             else if (tieneRespTel) cambiarTab('tab-responsivas-telefonos');
             else if (tieneComp) cambiarTab('tab-inventario');
             else if (tieneRespComp) cambiarTab('tab-responsivas-computo');
+            else if (tieneYk) cambiarTab('tab-yubikeys');
+            else if (tieneRespYk) cambiarTab('tab-responsivas-yubikey');
             else {
                 document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
                 alert('Este usuario no tiene módulos autorizados.');
@@ -2053,7 +2311,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 
         // Permite abrir un área directo desde el inicio: inventario.html#computo | #telefonos | #resp-computo | #resp-telefonos | #dashboard
         function tabDesdeHash() {
-            const mapa = { 'dashboard': 'tab-dashboard', 'computo': 'tab-inventario', 'telefonos': 'tab-telefonos', 'resp-computo': 'tab-responsivas-computo', 'resp-telefonos': 'tab-responsivas-telefonos' };
+            const mapa = { 'dashboard': 'tab-dashboard', 'computo': 'tab-inventario', 'telefonos': 'tab-telefonos', 'resp-computo': 'tab-responsivas-computo', 'yubikey': 'tab-yubikeys', 'resp-yubikey': 'tab-responsivas-yubikey', 'resp-telefonos': 'tab-responsivas-telefonos' };
             return mapa[(location.hash || '').replace('#', '')] || null;
         }
         window.addEventListener('hashchange', () => { if (usuarioActual) { const t = tabDesdeHash(); if (t) cambiarTab(t); } });
@@ -2078,7 +2336,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 return alert('No puedes quitarte a ti mismo el rol de administrador.');
             }
 
-            const ids = ['perm_dashboard', 'perm_computo', 'perm_telefonos', 'perm_resp_computo', 'perm_resp_telefonos'];
+            const ids = ['perm_dashboard', 'perm_computo', 'perm_telefonos', 'perm_resp_computo', 'perm_resp_telefonos', 'perm_yubikey', 'perm_resp_yubikey'];
             if (!esAdmin && !ids.some(id => document.getElementById(id).checked)) {
                 return alert('Marca al menos un área que este usuario podrá ver.');
             }
@@ -2104,7 +2362,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                     computo: esAdmin || document.getElementById('perm_computo').checked,
                     telefonos: esAdmin || document.getElementById('perm_telefonos').checked,
                     resp_computo: esAdmin || document.getElementById('perm_resp_computo').checked,
-                    resp_telefonos: esAdmin || document.getElementById('perm_resp_telefonos').checked
+                    resp_telefonos: esAdmin || document.getElementById('perm_resp_telefonos').checked,
+                    yubikey: esAdmin || document.getElementById('perm_yubikey').checked,
+                    resp_yubikey: esAdmin || document.getElementById('perm_resp_yubikey').checked
                 },
                 acciones: leerAcciones(esAdmin)
             };
@@ -2129,7 +2389,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
         // Ajusta el formulario según el rol elegido
         function alCambiarRol() {
             const esAdmin = document.getElementById('usr_rol').value === 'ADMIN';
-            const ids = ['perm_dashboard', 'perm_computo', 'perm_telefonos', 'perm_resp_computo', 'perm_resp_telefonos'];
+            const ids = ['perm_dashboard', 'perm_computo', 'perm_telefonos', 'perm_resp_computo', 'perm_resp_telefonos', 'perm_yubikey', 'perm_resp_yubikey'];
             ids.forEach(id => {
                 const cb = document.getElementById(id);
                 if (esAdmin) cb.checked = true;
@@ -2175,6 +2435,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('perm_telefonos').checked = !!p.telefonos;
             document.getElementById('perm_resp_computo').checked = !!p.resp_computo;
             document.getElementById('perm_resp_telefonos').checked = !!p.resp_telefonos;
+            document.getElementById('perm_yubikey').checked = !!p.yubikey;
+            document.getElementById('perm_resp_yubikey').checked = !!p.resp_yubikey;
             cargarAccionesForm(usr.acciones || null);
             alCambiarRol();
 
@@ -2193,6 +2455,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('perm_telefonos').checked = false;
             document.getElementById('perm_resp_computo').checked = false;
             document.getElementById('perm_resp_telefonos').checked = false;
+            document.getElementById('perm_yubikey').checked = false;
+            document.getElementById('perm_resp_yubikey').checked = false;
 
             document.getElementById('tituloFormUsuario').innerHTML = `<span class="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-sm"><i class="fa-solid fa-user-plus"></i></span> Registrar / Modificar Usuario de Sistema`;
             document.getElementById('btnCancelarUsuario').classList.add('hidden');
@@ -2216,7 +2480,9 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                     p.computo ? '<span class="bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full text-[10px]">Cómputo' + resumenAcc(usr, 'computo') + '</span>' : '',
                     p.telefonos ? '<span class="bg-[#52B043]/15 text-[#52B043] border border-[#52B043]/30 px-2 py-0.5 rounded-full text-[10px]">Teléfonos' + resumenAcc(usr, 'telefonos') + '</span>' : '',
                     p.resp_computo ? '<span class="bg-teal-500/15 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full text-[10px]">Resp. Cómputo' + resumenAcc(usr, 'resp_computo') + '</span>' : '',
-                    p.resp_telefonos ? '<span class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px]">Resp. Teléfonos' + resumenAcc(usr, 'resp_telefonos') + '</span>' : ''
+                    p.resp_telefonos ? '<span class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px]">Resp. Teléfonos' + resumenAcc(usr, 'resp_telefonos') + '</span>' : '',
+                    p.yubikey ? '<span class="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px]">Yubikey' + resumenAcc(usr, 'yubikey') + '</span>' : '',
+                    p.resp_yubikey ? '<span class="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px]">Resp. Yubikey' + resumenAcc(usr, 'resp_yubikey') + '</span>' : ''
                 ].filter(Boolean).join(' ');
 
                 tr.innerHTML = `
@@ -2421,6 +2687,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
                 tr.style.cssText = estiloFilaEmpresa(item.empresa);
+                tr.dataset.rid = item.id;
                 tr.innerHTML = `
                     <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa)}">${item.idActivo || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 font-black text-center text-white bg-slate-900/60">${item.plazaAbrev || 'N/A'}${badgeEmpresa(item.empresa)}</td>
@@ -2565,6 +2832,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
                 tr.style.cssText = estiloFilaEmpresa(item.empresa);
+                tr.dataset.rid = item.id;
                 tr.innerHTML = `
                     <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold text-slate-300">${item.no || ''}</td>
                     <td class="p-2.5 border-r border-slate-800/70 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa)}">${item.linea || ''}</td>
@@ -2676,6 +2944,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
                 tr.style.cssText = estiloFilaEmpresa(item.empresa || equipo.empresa);
+                tr.dataset.rid = item.id;
                 
                 const badgeEstatus = item.estatus === 'PROCESO COMPLETADO' 
                     ? `<span class="bg-[#52B043]/15 text-[#52B043] border border-[#52B043]/35 px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> PROCESO COMPLETADO</span>`
@@ -2795,6 +3064,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-900/75 transition';
                 tr.style.cssText = estiloFilaEmpresa(item.empresa || tel.empresa);
+                tr.dataset.rid = item.id;
                 
                 const badgeEstatus = item.estatus === 'PROCESO COMPLETADO' 
                     ? `<span class="bg-[#52B043]/15 text-[#52B043] border border-[#52B043]/35 px-2.5 py-1 rounded-full font-bold text-[10px] inline-flex items-center justify-center gap-1"><i class="fa-solid fa-circle-check"></i> PROCESO COMPLETADO</span>`
@@ -2840,7 +3110,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             const reader = new FileReader();
             reader.onload = function(e) {
                 const pdfBase64 = e.target.result;
-                const arr = tipo === 'computo' ? db.responsivasComputo : db.responsivasTelefonos;
+                const arr = tipo === 'computo' ? db.responsivasComputo : (tipo === 'yubikey' ? db.responsivasYubikey : db.responsivasTelefonos);
                 const resp = arr.find(r => r.id === respId);
                 if (resp) {
                     resp.pdfFirmadoData = pdfBase64;
@@ -2853,7 +3123,7 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
         }
 
         function verPdfFirmado(tipo, respId) {
-            const arr = tipo === 'computo' ? db.responsivasComputo : db.responsivasTelefonos;
+            const arr = tipo === 'computo' ? db.responsivasComputo : (tipo === 'yubikey' ? db.responsivasYubikey : db.responsivasTelefonos);
             const resp = arr.find(r => r.id === parseInt(respId));
             if (resp && resp.pdfFirmadoData) {
                 document.getElementById('iframePdf').src = resp.pdfFirmadoData;
@@ -2995,6 +3265,10 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
 
             tel.classList.add('hidden');
             tel.classList.remove('modo-impresion');
+
+            const yk = document.getElementById('vistaFormatoYubikey');
+            yk.classList.add('hidden');
+            yk.classList.remove('modo-impresion');
 
             document.querySelector('main').classList.remove('hidden');
             document.querySelector('header').classList.remove('hidden');
@@ -3200,9 +3474,10 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             if (usuarioActual) {
                 if (tabId === 'tab-inventario' && !document.getElementById('inv_id_internal').value) prepararFormActivoNuevo();
                 if (tabId === 'tab-telefonos' && !document.getElementById('tel_id_internal').value) prepararFormTelefonoNuevo();
+                if (tabId === 'tab-yubikeys' && !document.getElementById('yk_id_internal').value) prepararFormYubikeyNuevo();
             }
             // Solo se puede abrir un área si el usuario tiene permiso
-            const permisoPorTab = { 'tab-dashboard': 'dashboard', 'tab-inventario': 'computo', 'tab-telefonos': 'telefonos', 'tab-responsivas-computo': 'resp_computo', 'tab-responsivas-telefonos': 'resp_telefonos' };
+            const permisoPorTab = { 'tab-yubikeys': 'yubikey', 'tab-responsivas-yubikey': 'resp_yubikey', 'tab-dashboard': 'dashboard', 'tab-inventario': 'computo', 'tab-telefonos': 'telefonos', 'tab-responsivas-computo': 'resp_computo', 'tab-responsivas-telefonos': 'resp_telefonos' };
             if (!usuarioActual) return;
             if (usuarioActual.rol !== 'ADMIN') {
                 if (tabId === 'tab-admin-users' || !(usuarioActual.permisos || {})[permisoPorTab[tabId]]) return;
@@ -3212,11 +3487,13 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
             document.getElementById('tab-telefonos').classList.add('hidden');
             document.getElementById('tab-responsivas-computo').classList.add('hidden');
             document.getElementById('tab-responsivas-telefonos').classList.add('hidden');
+            document.getElementById('tab-yubikeys').classList.add('hidden');
+            document.getElementById('tab-responsivas-yubikey').classList.add('hidden');
             document.getElementById('tab-admin-users').classList.add('hidden');
 
             const inactiveBtn = "py-2 px-4 text-xs font-bold rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 cursor-pointer transition";
             
-            const btns = ['btn-tab-dashboard', 'btn-tab-inventario', 'btn-tab-telefonos', 'btn-tab-responsivas-computo', 'btn-tab-responsivas-telefonos', 'btn-tab-admin-users'];
+            const btns = ['btn-tab-dashboard', 'btn-tab-inventario', 'btn-tab-telefonos', 'btn-tab-responsivas-computo', 'btn-tab-responsivas-telefonos', 'btn-tab-yubikeys', 'btn-tab-responsivas-yubikey', 'btn-tab-admin-users'];
             btns.forEach(id => {
                 const btn = document.getElementById(id);
                 if (btn) {
@@ -3237,6 +3514,8 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 'tab-telefonos': { id: 'btn-tab-telefonos', cls: "py-2 px-4 text-xs font-bold rounded-xl brand-gradient text-white shadow flex items-center gap-2 cursor-pointer transition" },
                 'tab-responsivas-computo': { id: 'btn-tab-responsivas-computo', cls: "py-2 px-4 text-xs font-bold rounded-xl bg-sky-600 text-white shadow flex items-center gap-2 cursor-pointer transition" },
                 'tab-responsivas-telefonos': { id: 'btn-tab-responsivas-telefonos', cls: "py-2 px-4 text-xs font-bold rounded-xl brand-gradient text-white shadow flex items-center gap-2 cursor-pointer transition" },
+                'tab-yubikeys': { id: 'btn-tab-yubikeys', cls: "py-2 px-4 text-xs font-bold rounded-xl bg-amber-600 text-white shadow flex items-center gap-2 cursor-pointer transition" },
+                'tab-responsivas-yubikey': { id: 'btn-tab-responsivas-yubikey', cls: "py-2 px-4 text-xs font-bold rounded-xl bg-amber-600 text-white shadow flex items-center gap-2 cursor-pointer transition" },
                 'tab-admin-users': { id: 'btn-tab-admin-users', cls: "py-2 px-4 text-xs font-bold rounded-xl bg-purple-600 text-white shadow flex items-center gap-2 cursor-pointer transition" }
             };
 
@@ -3245,6 +3524,394 @@ body.sin-editar-resp_computo [onclick^="liberarResponsivaComputo("], body.sin-ed
                 if (activeBtn) activeBtn.className = activeMap[tabId].cls;
             }
         }
+
+        // ==========================================================
+        // REGISTRO DE ELIMINADOS (para que no reaparezcan al sincronizar)
+        // ==========================================================
+        const LISTAS_BORRADO = ['inventario', 'telefonos', 'yubikeys', 'responsivasComputo', 'responsivasTelefonos', 'responsivasYubikey', 'usuarios'];
+        let instantaneaIds = null;
+        function tomarInstantanea() {
+            instantaneaIds = {};
+            LISTAS_BORRADO.forEach(k => { instantaneaIds[k] = new Set((db[k] || []).map(x => x.id)); });
+        }
+        function registrarBorrados() {
+            if (!instantaneaIds) { tomarInstantanea(); return; }
+            const set = new Set(db._borrados || []);
+            LISTAS_BORRADO.forEach(k => {
+                const actual = new Set((db[k] || []).map(x => x.id));
+                (instantaneaIds[k] || new Set()).forEach(id => { if (!actual.has(id)) set.add(k + ':' + id); });
+            });
+            db._borrados = Array.from(set).slice(-5000);
+            tomarInstantanea();
+        }
+
+        // ==========================================================
+        // ELIMINAR VARIOS / TODA LA BASE (equipos, teléfonos, llaves y responsivas)
+        // ==========================================================
+        const SEL_CFG = {
+            renderizarInventario: { tbody: 'tablaInventario', lista: 'inventario', area: 'computo', accion: 'eliminar', nombre: 'equipos de cómputo' },
+            renderizarTelefonos: { tbody: 'tablaTelefonos', lista: 'telefonos', area: 'telefonos', accion: 'eliminar', nombre: 'teléfonos' },
+            renderizarYubikeys: { tbody: 'tablaYubikeys', lista: 'yubikeys', area: 'yubikey', accion: 'eliminar', nombre: 'llaves Yubikey' },
+            renderizarResponsivasComputo: { tbody: 'tablaResponsivasComputo', lista: 'responsivasComputo', area: 'resp_computo', accion: 'editar', nombre: 'responsivas de cómputo', liberar: { lista: 'inventario', campo: 'equipoId', holder: 'colaborador' } },
+            renderizarResponsivasTelefonos: { tbody: 'tablaResponsivasTelefonos', lista: 'responsivasTelefonos', area: 'resp_telefonos', accion: 'editar', nombre: 'responsivas de teléfonos', liberar: { lista: 'telefonos', campo: 'telId', holder: 'empleado' } },
+            renderizarResponsivasYubikey: { tbody: 'tablaResponsivasYubikey', lista: 'responsivasYubikey', area: 'resp_yubikey', accion: 'editar', nombre: 'responsivas de Yubikey', liberar: { lista: 'yubikeys', campo: 'ykId', holder: 'colaborador' } }
+        };
+        const seleccionTabla = {};
+
+        function decorarSeleccion(fn) {
+            const cfg = SEL_CFG[fn];
+            const tbody = cfg && document.getElementById(cfg.tbody);
+            if (!tbody) return;
+            const sel = seleccionTabla[fn] = seleccionTabla[fn] || new Set();
+            const tabla = tbody.closest('table'), cont = tabla.closest('.overflow-x-auto');
+            let barra = document.getElementById('barra-' + cfg.tbody);
+            if (!barra) {
+                barra = document.createElement('div');
+                barra.id = 'barra-' + cfg.tbody; barra.className = 'barra-sel hidden';
+                barra.innerHTML = '<label class="inline-flex items-center gap-2 text-slate-300 font-semibold cursor-pointer"><input type="checkbox" class="sel-todo w-4 h-4 accent-rose-500"> Seleccionar todo lo mostrado</label>' +
+                    '<span class="sel-cont text-slate-400"></span>' +
+                    '<button type="button" class="btn-sel" data-a="sel">🗑 Eliminar seleccionados</button>' +
+                    '<button type="button" class="btn-sel btn-todo" data-a="todo">⚠ Eliminar toda la base</button>';
+                cont.parentNode.insertBefore(barra, cont);
+                barra.querySelector('.sel-todo').onchange = e => {
+                    tbody.querySelectorAll('tr[data-rid]').forEach(tr => { const id = Number(tr.dataset.rid); if (e.target.checked) sel.add(id); else sel.delete(id); });
+                    tbody.querySelectorAll('input.sel-fila').forEach(c => { c.checked = e.target.checked; });
+                    actualizarContadorSel(fn);
+                };
+                barra.querySelector('[data-a=sel]').onclick = () => eliminarSeleccionados(fn);
+                barra.querySelector('[data-a=todo]').onclick = () => eliminarTodaLaBase(fn);
+                const th = document.createElement('th'); th.className = 'p-2 w-8';
+                tabla.querySelector('thead tr').prepend(th);
+            }
+            const permitido = puede(cfg.area, cfg.accion) && (db[cfg.lista] || []).length > 0;
+            barra.classList.toggle('hidden', !permitido);
+            const vivos = new Set((db[cfg.lista] || []).map(x => x.id));
+            Array.from(sel).forEach(i => { if (!vivos.has(i)) sel.delete(i); });
+            tbody.querySelectorAll('tr[data-rid]').forEach(tr => {
+                if (tr.dataset.sel) return;
+                tr.dataset.sel = '1';
+                const td = document.createElement('td'); td.className = 'p-2 text-center';
+                if (permitido) {
+                    const id = Number(tr.dataset.rid), c = document.createElement('input');
+                    c.type = 'checkbox'; c.className = 'sel-fila w-4 h-4 accent-rose-500 cursor-pointer'; c.checked = sel.has(id);
+                    c.onchange = () => { if (c.checked) sel.add(id); else sel.delete(id); actualizarContadorSel(fn); };
+                    td.appendChild(c);
+                }
+                tr.prepend(td);
+            });
+            actualizarContadorSel(fn);
+        }
+
+        function actualizarContadorSel(fn) {
+            const cfg = SEL_CFG[fn], barra = document.getElementById('barra-' + cfg.tbody), sel = seleccionTabla[fn];
+            if (!barra) return;
+            barra.querySelector('.sel-cont').textContent = sel.size + ' seleccionado' + (sel.size === 1 ? '' : 's');
+            barra.querySelector('[data-a=sel]').disabled = sel.size === 0;
+            const filas = Array.from(document.getElementById(cfg.tbody).querySelectorAll('tr[data-rid]'));
+            barra.querySelector('.sel-todo').checked = filas.length > 0 && filas.every(tr => sel.has(Number(tr.dataset.rid)));
+        }
+
+        function descargarJSON(nombre, datos) {
+            const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = nombre;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
+        function borrarRegistros(cfg, ids) {
+            const set = new Set(ids);
+            if (cfg.liberar) {
+                (db[cfg.lista] || []).filter(r => set.has(r.id)).forEach(r => {
+                    const eq = (db[cfg.liberar.lista] || []).find(x => x.id === r[cfg.liberar.campo]);
+                    if (eq) { eq[cfg.liberar.holder] = ''; eq.estadoActivo = 'DISPONIBLE'; }
+                });
+            }
+            db[cfg.lista] = (db[cfg.lista] || []).filter(r => !set.has(r.id));
+            guardarDB();
+        }
+
+        function eliminarSeleccionados(fn) {
+            const cfg = SEL_CFG[fn], sel = seleccionTabla[fn];
+            if (!puede(cfg.area, cfg.accion)) return alert(MSG_SIN_PERMISO);
+            if (!sel || !sel.size) return;
+            const n = sel.size;
+            if (!confirm(`¿Eliminar ${n} registro${n === 1 ? '' : 's'} de ${cfg.nombre}?` + (cfg.liberar ? '\n\nLos equipos asociados quedarán DISPONIBLES.' : '') + '\n\nEsta acción no se puede deshacer.')) return;
+            borrarRegistros(cfg, Array.from(sel));
+            sel.clear();
+        }
+
+        async function eliminarTodaLaBase(fn) {
+            const cfg = SEL_CFG[fn];
+            if (!puede(cfg.area, cfg.accion)) return alert(MSG_SIN_PERMISO);
+            const n = (db[cfg.lista] || []).length;
+            if (!n) return alert('No hay registros que eliminar.');
+            const t = prompt(`Vas a eliminar TODA la base de ${cfg.nombre} (${n} registros).` + (cfg.liberar ? '\nLos equipos asociados quedarán DISPONIBLES.' : '') + '\nAntes se descargará un respaldo (.json).\n\nEscribe ELIMINAR para confirmar:');
+            if (t === null || t.trim().toUpperCase() !== 'ELIMINAR') return alert('Eliminación cancelada.');
+            // se trae lo último que hayan guardado otras personas para eliminar de verdad todo lo que existe
+            if (window.PibeCloud) { await PibeCloud.traerAhora([STORAGE_KEY]); cargarDB(); }
+            const todo = db[cfg.lista] || [];
+            descargarJSON('respaldo_' + cfg.lista + '_' + new Date().toISOString().slice(0, 10) + '.json', todo);
+            borrarRegistros(cfg, todo.map(r => r.id));
+            if (seleccionTabla[fn]) seleccionTabla[fn].clear();
+        }
+
+        // ==========================================================
+        // INVENTARIO DE LLAVES YUBIKEY
+        // ==========================================================
+        let ordenYk = 'asc';
+        const escYk = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function prepararFormYubikeyNuevo() {
+            if (document.getElementById('yk_id_internal').value) return;
+            const c = document.getElementById('yk_id');
+            c.value = c.dataset.auto = siguienteConsecutivo(db.yubikeys, 'idActivo', 4, 'YUBI');
+        }
+
+        function guardarYubikey(e) {
+            e.preventDefault();
+            if (!puede('yubikey', 'editar')) return alert(MSG_SIN_PERMISO);
+            const editId = document.getElementById('yk_id_internal').value;
+            const c = document.getElementById('yk_id');
+            if (!editId) { const v = c.value.trim(); if (!v || (v === c.dataset.auto && db.yubikeys.some(i => String(i.idActivo || '').toLowerCase() === v.toLowerCase()))) c.value = siguienteConsecutivo(db.yubikeys, 'idActivo', 4, 'YUBI'); }
+            const plazaFull = document.getElementById('yk_plaza').value;
+            const previo = editId ? db.yubikeys.find(i => i.id === parseInt(editId)) : null;
+            const datos = {
+                id: previo ? previo.id : Date.now(),
+                idActivo: c.value.trim(),
+                tipo: document.getElementById('yk_tipo').value.trim() || 'LLAVE',
+                marca: document.getElementById('yk_marca').value.trim(),
+                modelo: document.getElementById('yk_modelo').value.trim(),
+                serial: document.getElementById('yk_serial').value.trim(),
+                empresa: document.getElementById('yk_empresa').value,
+                plazaFull: plazaFull,
+                plazaAbrev: obtenerAbreviatura(plazaFull),
+                estadoActivo: document.getElementById('yk_estado').value,
+                colaborador: previo ? (previo.colaborador || '') : '',
+                observaciones: document.getElementById('yk_obs').value.trim()
+            };
+            if (db.yubikeys.some(i => i.id !== datos.id && String(i.idActivo || '').toLowerCase() === datos.idActivo.toLowerCase())) {
+                return alert('El ID ACTIVO "' + datos.idActivo + '" ya existe en otra llave.');
+            }
+            if (db.yubikeys.some(i => i.id !== datos.id && i.serial && String(i.serial).toLowerCase() === datos.serial.toLowerCase())) {
+                if (!confirm('El serial "' + datos.serial + '" ya está registrado en otra llave. ¿Guardar de todos modos?')) return;
+            }
+            if (previo) db.yubikeys[db.yubikeys.findIndex(i => i.id === previo.id)] = datos; else db.yubikeys.push(datos);
+            cancelarEdicionYubikey();
+            guardarDB();
+        }
+
+        function editarYubikey(id) {
+            if (!puede('yubikey', 'editar')) return alert(MSG_SIN_PERMISO);
+            const it = db.yubikeys.find(i => i.id === id);
+            if (!it) return;
+            document.getElementById('yk_id_internal').value = it.id;
+            document.getElementById('yk_id').value = it.idActivo || '';
+            document.getElementById('yk_tipo').value = it.tipo || 'LLAVE';
+            document.getElementById('yk_marca').value = it.marca || '';
+            document.getElementById('yk_modelo').value = it.modelo || '';
+            document.getElementById('yk_serial').value = it.serial || '';
+            document.getElementById('yk_empresa').value = empresaDe(it.empresa);
+            document.getElementById('yk_plaza').value = it.plazaFull || '';
+            document.getElementById('yk_estado').value = it.estadoActivo || 'DISPONIBLE';
+            document.getElementById('yk_obs').value = it.observaciones || '';
+            pintarSelectEmpresa('yk_empresa');
+            document.getElementById('tituloFormYubikey').textContent = 'Actualizar Llave Yubikey';
+            document.getElementById('btnGuardarYk').innerHTML = '<i class="fa-solid fa-rotate"></i> Actualizar Llave';
+            document.getElementById('btnCancelarYk').classList.remove('hidden');
+            abrirModalEdicion('formYubikey');
+        }
+
+        function cancelarEdicionYubikey() {
+            cerrarModalEdicion('formYubikey');
+            document.getElementById('formYubikey').reset();
+            document.getElementById('yk_id_internal').value = '';
+            document.getElementById('tituloFormYubikey').textContent = 'Registrar Llave Yubikey';
+            document.getElementById('btnGuardarYk').innerHTML = '<i class="fa-solid fa-save"></i> Guardar Llave';
+            document.getElementById('btnCancelarYk').classList.add('hidden');
+            prepararFormYubikeyNuevo();
+        }
+
+        function eliminarYubikey(id) {
+            if (!puede('yubikey', 'eliminar')) return alert(MSG_SIN_PERMISO);
+            const it = db.yubikeys.find(i => i.id === id);
+            if (!it) return;
+            if (it.estadoActivo === 'ASIGNADO' && !confirm('Esta llave está ASIGNADA a ' + (it.colaborador || 'un colaborador') + '. ¿Eliminarla de todos modos?')) return;
+            else if (it.estadoActivo !== 'ASIGNADO' && !confirm('¿Eliminar la llave ' + it.idActivo + '?')) return;
+            db.yubikeys = db.yubikeys.filter(i => i.id !== id);
+            guardarDB();
+        }
+
+        function renderizarYubikeys() {
+            const tbody = document.getElementById('tablaYubikeys');
+            if (!tbody) return;
+            const q = document.getElementById('buscarYubikey').value;
+            const lista = (db.yubikeys || []).filter(i => coincideBusqueda(i, q)).sort((a, b) => compararConsecutivo(a.idActivo, b.idActivo, ordenYk));
+            document.getElementById('flechaYk').textContent = ordenYk === 'asc' ? '▲' : '▼';
+            document.getElementById('contadorYk').textContent = '(' + lista.length + (q ? ' de ' + db.yubikeys.length : '') + ')';
+            tbody.innerHTML = '';
+            if (!lista.length) { tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">No hay llaves Yubikey registradas.</td></tr>'; return; }
+            const estCls = { DISPONIBLE: 'bg-[#52B043]/15 text-[#52B043] border-[#52B043]/35', ASIGNADO: 'bg-amber-500/15 text-amber-300 border-amber-500/35', BAJA: 'bg-rose-500/15 text-rose-300 border-rose-500/35' };
+            lista.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/75 transition';
+                tr.style.cssText = estiloFilaEmpresa(item.empresa);
+                tr.dataset.rid = item.id;
+                tr.innerHTML = `
+                    <td class="p-2.5 font-mono font-bold" style="color:${colorTextoEmpresa(item.empresa)}">${escYk(item.idActivo)}</td>
+                    <td class="p-2.5 text-slate-300">${escYk(item.tipo)}</td>
+                    <td class="p-2.5 text-white font-semibold">${escYk(item.marca)} ${escYk(item.modelo)}</td>
+                    <td class="p-2.5 font-mono text-slate-300">${escYk(item.serial)}</td>
+                    <td class="p-2.5 font-bold text-slate-300 text-center">${escYk(item.plazaAbrev || '')}${badgeEmpresa(item.empresa)}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${estCls[item.estadoActivo] || estCls.DISPONIBLE}">${escYk(item.estadoActivo || 'DISPONIBLE')}</span></td>
+                    <td class="p-2.5 text-slate-300">${escYk(item.colaborador || '—')}</td>
+                    <td class="p-2.5 text-center"><div class="flex justify-center gap-2">
+                        <button onclick="editarYubikey(${item.id})" class="text-sky-300 hover:text-sky-200 font-semibold cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="eliminarYubikey(${item.id})" class="text-rose-300 hover:text-rose-200 font-semibold cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==========================================================
+        // RESPONSIVAS DE LLAVES YUBIKEY
+        // ==========================================================
+        function actualizarSelectYubikeys() {
+            const select = document.getElementById('ryk_equipo');
+            if (!select) return;
+            const actual = select.value;
+            const disp = (db.yubikeys || []).filter(i => i.estadoActivo === 'DISPONIBLE').sort((a, b) => compararConsecutivo(a.idActivo, b.idActivo, 'asc'));
+            select.innerHTML = '';
+            const base = document.createElement('option');
+            base.value = ''; base.textContent = `Seleccione una llave disponible (${disp.length})...`;
+            select.appendChild(base);
+            disp.forEach(i => {
+                const o = document.createElement('option');
+                o.value = i.id; o.textContent = `${i.idActivo} · ${i.marca} ${i.modelo} · ${i.plazaAbrev || ''} · SN: ${i.serial}`;
+                select.appendChild(o);
+            });
+            if (actual && disp.some(i => String(i.id) === actual)) select.value = actual;
+        }
+
+        function guardarResponsivaYubikey(e) {
+            e.preventDefault();
+            if (!puede('resp_yubikey', 'editar')) return alert(MSG_SIN_PERMISO);
+            const llave = db.yubikeys.find(i => i.id === parseInt(document.getElementById('ryk_equipo').value));
+            if (!llave) return alert('Selecciona una llave Yubikey disponible.');
+            const colaborador = document.getElementById('ryk_colaborador').value.trim();
+            const empresa = document.getElementById('ryk_empresa').value;
+            db.responsivasYubikey.push({
+                id: Date.now(),
+                folio: 'RESP-KEY-' + Math.floor(1000 + Math.random() * 9000),
+                colaborador: colaborador,
+                cargo: document.getElementById('ryk_cargo').value.trim(),
+                usuarioRed: document.getElementById('ryk_usuario_red').value.trim(),
+                area: document.getElementById('ryk_area').value.trim(),
+                correo: document.getElementById('ryk_correo').value.trim() || `${colaborador.toLowerCase().replace(/\s+/g, '.')}@${dominioEmpresa(empresa)}`,
+                empresa: empresa,
+                plazaFull: llave.plazaFull || 'CIUDAD DE MEXICO',
+                plazaAbrev: llave.plazaAbrev || 'CDMX',
+                software: { seckey: document.getElementById('ryk_sw_seckey').checked, vpn: document.getElementById('ryk_sw_vpn').checked },
+                observaciones: document.getElementById('ryk_observaciones').value.trim() || 'SE ENTREGA LLAVE SELLADA HE INSTALADA',
+                ykId: llave.id,
+                fecha: new Date().toISOString().slice(0, 10),
+                estatus: 'EN PROCESO DE FIRMA',
+                pdfFirmadoData: null
+            });
+            llave.colaborador = colaborador;
+            llave.estadoActivo = 'ASIGNADO';
+            guardarDB();
+            document.getElementById('formResponsivaYubikey').reset();
+            pintarSelectEmpresa('ryk_empresa');
+            alert('Responsiva de Yubikey creada con éxito.');
+        }
+
+        function renderizarResponsivasYubikey() {
+            const tbody = document.getElementById('tablaResponsivasYubikey');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!db.responsivasYubikey || !db.responsivasYubikey.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">No hay responsivas de Yubikey registradas.</td></tr>';
+                return;
+            }
+            db.responsivasYubikey.forEach(item => {
+                const llave = (db.yubikeys || []).find(i => i.id === item.ykId) || {};
+                const emp = item.empresa || llave.empresa;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/75 transition';
+                tr.style.cssText = estiloFilaEmpresa(emp);
+                tr.dataset.rid = item.id;
+                const ok = item.estatus === 'PROCESO COMPLETADO';
+                const badge = ok
+                    ? '<span class="bg-[#52B043]/15 text-[#52B043] border border-[#52B043]/35 px-2.5 py-1 rounded-full font-bold text-[10px]"><i class="fa-solid fa-circle-check"></i> PROCESO COMPLETADO</span>'
+                    : '<span class="bg-amber-500/15 text-amber-300 border border-amber-500/35 px-2.5 py-1 rounded-full font-bold text-[10px]"><i class="fa-solid fa-clock"></i> EN PROCESO DE FIRMA</span>';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono font-bold" style="color:${colorTextoEmpresa(emp)}">${escYk(item.folio)}</td>
+                    <td class="p-3 font-semibold text-white">${escYk(item.colaborador)}</td>
+                    <td class="p-3 font-bold text-slate-300">${escYk(item.plazaAbrev || 'CDMX')}${badgeEmpresa(emp)}</td>
+                    <td class="p-3 text-slate-400">${escYk(item.area)} / ${escYk(item.cargo)}</td>
+                    <td class="p-3 font-semibold" style="color:${colorTextoEmpresa(emp)}">${escYk(llave.idActivo || 'N/A')} - ${escYk(llave.marca || '')} ${escYk(llave.modelo || '')}</td>
+                    <td class="p-3 font-mono text-slate-400">${escYk(item.fecha)}</td>
+                    <td class="p-3 text-center">${badge}</td>
+                    <td class="p-3 text-center"><div class="flex justify-center items-center gap-2">
+                        <button onclick="verFormatoYubikey(${item.id})" class="bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-sky-500/25 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-file-lines"></i> Formato</button>
+                        ${item.pdfFirmadoData
+                            ? `<button onclick="verPdfFirmado('yubikey', '${item.id}')" class="brand-gradient text-white px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-file-pdf"></i> Ver PDF</button>`
+                            : `<label class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-upload"></i> Subir PDF<input type="file" accept=".pdf" onchange="subirPdfFirmado(event, 'yubikey', ${item.id})" class="hidden"></label>`}
+                        <button onclick="liberarResponsivaYubikey(${item.id})" class="bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">Liberar</button>
+                    </div></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function liberarResponsivaYubikey(id) {
+            if (!puede('resp_yubikey', 'editar')) return alert(MSG_SIN_PERMISO);
+            if (!confirm('¿Deseas desasignar esta llave Yubikey?')) return;
+            const resp = db.responsivasYubikey.find(r => r.id === id);
+            if (!resp) return;
+            const llave = db.yubikeys.find(i => i.id === resp.ykId);
+            if (llave) { llave.colaborador = ''; llave.estadoActivo = 'DISPONIBLE'; }
+            db.responsivasYubikey = db.responsivasYubikey.filter(r => r.id !== id);
+            guardarDB();
+        }
+
+        function verFormatoYubikey(id) {
+            const resp = db.responsivasYubikey.find(r => r.id === id);
+            const k = resp && db.yubikeys.find(i => i.id === resp.ykId);
+            if (!resp || !k) return alert('Información incompleta.');
+            aplicarMarcaFormato('vistaFormatoYubikey', resp.empresa || k.empresa);
+            const set = (i, v) => { document.getElementById('vy_' + i).textContent = v; };
+            set('folio', resp.folio); set('fecha', resp.fecha); set('nombre', resp.colaborador); set('cargo', resp.cargo);
+            set('usuario_red', resp.usuarioRed || 'N/A'); set('area', resp.area); set('correo', resp.correo); set('plaza', resp.plazaAbrev || 'CDMX');
+            set('tipo', k.tipo || 'LLAVE'); set('marca', k.marca || 'N/A'); set('modelo', k.modelo || 'N/A'); set('serial', k.serial || 'N/A');
+            set('observaciones', resp.observaciones); set('firma_nombre', resp.colaborador);
+
+            const sw = resp.software || { seckey: true, vpn: true };
+            const tabla = document.getElementById('vy_software_tabla');
+            tabla.innerHTML = '';
+            const tr = document.createElement('tr');
+            SW_YUBIKEY.forEach(([clave, nombre]) => {
+                const a = document.createElement('td'); a.className = 'border border-black p-1 w-5/12'; a.textContent = nombre;
+                const b = document.createElement('td'); b.className = 'border border-black p-1 text-center w-1/12';
+                const c = document.createElement('input'); c.type = 'checkbox'; c.disabled = true; c.checked = !!sw[clave]; b.appendChild(c);
+                tr.appendChild(a); tr.appendChild(b);
+            });
+            tabla.appendChild(tr);
+
+            ['vistaFormatoComputo', 'vistaFormatoTelefono'].forEach(x => { const el = document.getElementById(x); el.classList.add('hidden'); el.classList.remove('modo-impresion'); });
+            const f = document.getElementById('vistaFormatoYubikey');
+            f.classList.remove('hidden'); f.classList.add('modo-impresion');
+            document.querySelector('main').classList.add('hidden');
+            document.querySelector('header').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+        const SW_YUBIKEY = [['seckey', 'Instalación de Security key'], ['vpn', 'Cisco AnyConnect VPN']];
+
+        // ----- activar las casillas de selección en todas las tablas -----
+        Object.keys(SEL_CFG).forEach(fn => {
+            const original = window[fn];
+            window[fn] = function () { original.apply(this, arguments); decorarSeleccion(fn); };
+        });
     </script>
 </body>
 </html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tickets de Sistemas</title>
+<link rel="manifest" href="../../manifest.json">
+<meta name="theme-color" content="#006837">
+<link rel="icon" href="../../imagenes/logos/Logos.png">
+<script src="../../js/config.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#090d16;color:#e2e8f0}
+.oculto{display:none!important}
+.glass-card{background:rgba(15,23,42,.78);border:1px solid rgba(51,65,85,.8);border-radius:1rem}
+.inp{width:100%;background:rgba(2,6,23,.7);border:1px solid #334155;border-radius:.75rem;padding:.6rem .8rem;color:#f1f5f9;font-size:.85rem}
+.inp:focus{outline:none;border-color:#52B043}
+select.inp option,select.inp optgroup{background:#0f172a;color:#e2e8f0}
+.lbl{display:block;font-size:.72rem;font-weight:600;color:#cbd5e1;margin-bottom:.3rem}
+.btn{padding:.55rem 1rem;border-radius:.75rem;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid transparent}
+.btn-main{background:linear-gradient(135deg,#006837,#52B043);color:#fff}
+.btn-sec{background:#1e293b;color:#cbd5e1;border-color:#334155}.btn-sec:hover{background:#334155}
+.btn-red{background:rgba(225,29,72,.18);color:#fda4af;border-color:rgba(225,29,72,.45)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid;white-space:nowrap}
+body:not(.es-admin) #pibe-nav a.back,body:not(.es-admin) #pibe-fab{display:none!important}
+body.autenticado #btn-acceso{display:none!important}
+body.autenticado #login-overlay{display:none!important}
+#sesion-info{display:none;margin-left:auto;align-items:center;gap:10px}
+body.autenticado #sesion-info{display:flex}
+.pibe-btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
+.tab{padding:.5rem 1rem;border-radius:.75rem;font-size:.78rem;font-weight:700;cursor:pointer;color:#94a3b8;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(30,41,59,.8)}
+.tab.on{background:linear-gradient(135deg,#006837,#52B043);color:#fff}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(2,6,23,.8);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal.on{display:flex}.modal>div{max-height:92vh;overflow:auto;width:min(760px,100%)}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;text-align:left;padding:.65rem .75rem;background:rgba(15,23,42,.9)}
+td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem;vertical-align:top}
+#nube-estado{display:inline-block;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+</style>
+</head>
+<body class="min-h-screen">
+<style>
+#pibe-nav{background:#0b1220;border-bottom:1px solid rgba(82,176,67,.35);font-family:Inter,system-ui,sans-serif}
+#pibe-nav .in{max-width:80rem;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#pibe-nav a.back,#pibe-fab{display:inline-flex;align-items:center;gap:8px;background:#006837;color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:999px;text-decoration:none;border:1px solid #52B043}
+#pibe-nav a.back:hover,#pibe-fab:hover{background:#52B043;color:#04130a}
+#pibe-nav .t{color:#fff;font-weight:700;font-size:13px}#pibe-nav .d{color:#94a3b8;font-size:12px}
+#pibe-fab{position:fixed;left:16px;bottom:16px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@media(max-width:640px){#pibe-nav .d{display:none}}
+</style>
+<div id="pibe-nav"><div class="in">
+<a class="back" href="../../index.html">← Volver al Inicio</a>
+<span class="t">Tickets de Sistemas</span><span class="d">Reporta una problemática y da seguimiento a tu solicitud.</span>
+<span id="nube-estado" style="background:#334155;margin-left:auto">…</span>
+<button type="button" id="btn-acceso" class="pibe-btn" onclick="abrirLogin()">🔐 Acceso Sistemas</button>
+<span id="sesion-info" style="margin-left:0"><span id="sesion-nombre" style="color:#cbd5e1;font-size:12px"></span><button type="button" class="pibe-btn" onclick="cerrarSesion()">Cerrar sesión</button></span>
+</div></div>
+<a id="pibe-fab" href="../../index.html" title="Volver al Inicio">← Inicio</a>
+
+<!-- ACCESO -->
+<div id="login-overlay" class="oculto fixed inset-0 z-[55] flex items-center justify-center p-4 bg-[#090d16]/95">
+  <div class="glass-card w-full max-w-sm p-8">
+    <div class="flex flex-col items-center text-center mb-6">
+      <div class="h-16 w-12 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-lg mb-4"><img src="../../imagenes/logos/Logos.png" alt="PIBE LOGISTIC" class="h-full w-auto object-contain"></div>
+      <h2 class="text-xl font-extrabold text-white">Tickets de Sistemas</h2>
+      <p class="text-xs text-slate-400 mt-1">Acceso exclusivo del personal de Sistemas</p>
+    </div>
+    <form id="login-form" onsubmit="iniciarSesion(event)" class="space-y-4">
+      <div><label class="lbl">Usuario</label><input type="text" id="login-user" required autocomplete="username" class="inp"></div>
+      <div><label class="lbl">Contraseña</label><input type="password" id="login-pass" required autocomplete="current-password" class="inp"></div>
+      <p id="login-error" class="oculto text-xs text-rose-400 font-semibold"></p>
+      <button type="submit" id="login-btn" class="btn btn-main w-full">Ingresar</button>
+      <button type="button" class="btn btn-sec w-full" onclick="cerrarLogin()">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<header class="border-b border-slate-800/80 bg-slate-950/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+    <h1 class="text-lg font-extrabold text-white leading-tight">🎫 Tickets de Sistemas</h1>
+    <p class="text-xs text-slate-400">Todas las solicitudes se dirigen al Departamento de Sistemas.</p>
+    <div class="flex flex-wrap gap-1.5 mt-4" id="tabs">
+      <button type="button" class="tab" id="tab-nuevo" onclick="irTab('nuevo')">➕ Nuevo ticket</button>
+      <button type="button" class="tab" id="tab-mis" onclick="irTab('mis')">📄 Consultar mi ticket</button>
+      <button type="button" class="tab oculto" id="tab-panel" onclick="irTab('panel')">🛠 Panel de Sistemas</button>
+      <button type="button" class="tab oculto" id="tab-tokens" onclick="irTab('tokens')">🏷 Administración de tokens</button>
+      <button type="button" class="tab oculto" id="tab-usuarios" onclick="irTab('usuarios')">👥 Usuarios</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+<!-- NUEVO TICKET -->
+<section id="sec-nuevo" class="oculto">
+  <div class="glass-card p-5 sm:p-6 max-w-3xl">
+    <h2 class="text-base font-bold text-white mb-1">Generar solicitud de soporte</h2>
+    <p class="text-xs text-slate-400 mb-4">No necesitas cuenta. Elige la problemática (la prioridad se asigna automáticamente) y adjunta una foto o captura.</p>
+    <form id="form-ticket" onsubmit="crearTicket(event)" class="space-y-4">
+      <div id="t-staff-nota" class="oculto rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">Estás generando el ticket como personal de Sistemas: captura los datos de la persona que lo solicita. La foto es opcional en este caso.</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="lbl">Nombre completo *</label><input id="t-nombre" required minlength="3" maxlength="80" class="inp" autocomplete="name"></div>
+        <div><label class="lbl">Plaza / sede *</label><select id="t-plaza" required class="inp"></select></div>
+        <div><label class="lbl">Correo de contacto *</label><input id="t-contacto" required minlength="5" maxlength="80" class="inp" autocomplete="email"></div>
+        <div><label class="lbl">WhatsApp (10 dígitos) * <span class="text-slate-500 font-normal">ahí te avisa Sistemas</span></label><input id="t-wa" required inputmode="numeric" maxlength="14" class="inp font-mono" placeholder="5512345678" autocomplete="tel"></div>
+      </div>
+      <div><label class="lbl">Problemática *</label><select id="t-token" required class="inp" onchange="mostrarPrioridad()"></select></div>
+      <div id="t-info" class="oculto rounded-xl border border-slate-700 bg-slate-900/60 p-3 text-xs space-y-1">
+        <div><span class="text-slate-400">Categoría:</span> <b id="t-cat"></b></div>
+        <div><span class="text-slate-400">Prioridad asignada automáticamente:</span> <span id="t-prio"></span></div>
+      </div>
+      <div><label class="lbl">Describe tu solicitud *</label><textarea id="t-desc" required minlength="10" rows="5" maxlength="1500" class="inp" placeholder="Qué sucede, desde cuándo, equipo o sistema afectado..."></textarea></div>
+      <div><label class="lbl">Foto o captura de la problemática <span id="t-foto-req" class="text-rose-400">*</span></label><input type="file" id="t-file" accept="image/*" multiple onchange="elegirFotos(this)" class="inp"><div id="t-fotos" class="flex flex-wrap gap-2 mt-2"></div><p class="text-[11px] text-slate-500 mt-1">Hasta 3 imágenes (se reducen automáticamente). Desde el celular puedes tomar la foto directo.</p></div>
+      <div class="flex justify-end"><button type="submit" id="t-ok" class="btn btn-main">Generar ticket</button></div>
+    </form>
+    <div id="t-resultado" class="oculto mt-5 rounded-2xl border border-[#52B043]/50 bg-[#52B043]/10 p-4 space-y-2 text-sm"></div>
+  </div>
+</section>
+
+<!-- CONSULTAR / MIS SOLICITUDES -->
+<section id="sec-mis" class="oculto space-y-4">
+  <div class="glass-card p-5 max-w-3xl">
+    <h2 class="text-base font-bold text-white mb-1">Consultar un ticket</h2>
+    <p class="text-xs text-slate-400 mb-3">Captura el folio y la clave de seguimiento que recibiste al generarlo.</p>
+    <form onsubmit="consultarTicket(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+      <div><label class="lbl">Folio</label><input id="c-folio" required class="inp font-mono" placeholder="SIS-2026-00001"></div>
+      <div><label class="lbl">Clave de seguimiento</label><input id="c-clave" required class="inp font-mono" placeholder="ABCD-EFGH"></div>
+      <button type="submit" class="btn btn-main">Consultar</button>
+    </form>
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-base font-bold text-white">Mis solicitudes en este navegador</h2>
+    <div class="flex gap-2"><select id="mis-filtro" class="inp !w-auto" onchange="renderMis()"><option value="">Todos los estatus</option></select><button type="button" class="btn btn-sec" onclick="cargarMis(true)">↻ Actualizar</button></div>
+  </div>
+  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Folio</th><th>Fecha</th><th>Problemática</th><th>Prioridad</th><th>Estatus</th><th>Atiende</th><th></th></tr></thead><tbody id="mis-body"></tbody></table></div>
+  <p class="text-[11px] text-slate-500">Se actualiza solo cada 15 segundos. Solo se muestran los tickets cuya clave conoces.</p>
+</section>
+
+<!-- PANEL SISTEMAS -->
+<section id="sec-panel" class="oculto space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-base font-bold text-white">Todos los tickets</h2>
+    <div class="flex flex-wrap gap-2">
+      <input id="p-buscar" class="inp !w-56" placeholder="Folio, usuario, problemática..." oninput="renderPanel()">
+      <select id="p-estatus" class="inp !w-auto" onchange="renderPanel()"><option value="">Todos los estatus</option></select>
+      <select id="p-prio" class="inp !w-auto" onchange="renderPanel()"><option value="">Todas las prioridades</option></select>
+      <button type="button" class="btn btn-sec" onclick="cargarPanel(true)">↻ Actualizar</button>
+    </div>
+  </div>
+  <div id="p-resumen" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Folio</th><th>Fecha</th><th>Usuario</th><th>Problemática</th><th>Prioridad</th><th>Estatus</th><th>Atiende</th><th></th></tr></thead><tbody id="p-body"></tbody></table></div>
+</section>
+
+<!-- ADMINISTRACIÓN DE TOKENS -->
+<section id="sec-tokens" class="oculto space-y-4">
+  <div class="glass-card p-5">
+    <h2 id="tk-titulo" class="text-base font-bold text-white mb-3">Nuevo token</h2>
+    <form id="form-token" onsubmit="guardarToken(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <input type="hidden" id="tk-edit">
+      <div><label class="lbl">Nombre del token * <span class="text-slate-500 font-normal">(MAYÚSCULAS, números y _)</span></label><input id="tk-nombre" required maxlength="40" class="inp font-mono" placeholder="EJEMPLO_TOKEN"></div>
+      <div><label class="lbl">Categoría *</label><select id="tk-cat" required class="inp"></select></div>
+      <div class="md:col-span-2"><label class="lbl">Descripción de la problemática *</label><input id="tk-desc" required maxlength="140" class="inp"></div>
+      <div><label class="lbl">Prioridad predeterminada *</label><select id="tk-prio" required class="inp"></select></div>
+      <div><label class="lbl">Estatus *</label><select id="tk-activo" class="inp"><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+      <div class="md:col-span-2 flex flex-wrap justify-between gap-2">
+        <div class="flex gap-2"><input id="cat-nueva" class="inp !w-56" maxlength="60" placeholder="Nueva categoría..."><button type="button" class="btn btn-sec" onclick="agregarCategoria()">+ Agregar categoría</button></div>
+        <div class="flex gap-2"><button type="button" class="btn btn-sec" onclick="cancelarToken()">Cancelar</button><button type="submit" id="tk-ok" class="btn btn-main">Guardar token</button></div>
+      </div>
+    </form>
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-base font-bold text-white">Catálogo de tokens</h2>
+    <input id="tk-buscar" class="inp !w-64" placeholder="Buscar por nombre, categoría o descripción..." oninput="renderTokens()">
+  </div>
+  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Token</th><th>Categoría</th><th>Descripción</th><th>Prioridad</th><th>Estatus</th><th class="text-right">Acciones</th></tr></thead><tbody id="tk-body"></tbody></table></div>
+  <p class="text-[11px] text-slate-500">Los cambios de prioridad solo aplican a tickets nuevos. Los tokens inactivos no aparecen en solicitudes nuevas, pero se conservan en los tickets históricos.</p>
+</section>
+
+<!-- USUARIOS -->
+<section id="sec-usuarios" class="oculto space-y-4">
+  <div class="glass-card p-5">
+    <h2 id="u-titulo" class="text-base font-bold text-white mb-1">Nuevo usuario</h2>
+    <p class="text-xs text-slate-400 mb-3">Crea cuentas para cualquier colaborador, incluidos los de plazas foráneas.</p>
+    <form id="form-usuario" onsubmit="guardarUsuario(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input type="hidden" id="u-edit">
+      <div><label class="lbl">Nombre completo *</label><input id="u-nombre" required class="inp"></div>
+      <div><label class="lbl">Usuario *</label><input id="u-user" required pattern="[A-Za-z0-9._\-]{3,30}" title="3 a 30 letras, números, punto, guion" class="inp" autocomplete="off"></div>
+      <div><label class="lbl">Contraseña <span id="u-pass-nota" class="text-slate-500 font-normal"></span></label><input id="u-pass" type="text" minlength="6" class="inp font-mono" autocomplete="off"></div>
+      <div><label class="lbl">Plaza / sede *</label><select id="u-plaza" required class="inp"></select></div>
+      <div><label class="lbl">Rol *</label><select id="u-rol" class="inp"><option value="SISTEMAS">Personal de Sistemas</option><option value="ADMIN">Administrador de Sistemas</option></select></div>
+      <div><label class="lbl">Comida: de</label><input type="time" id="u-ci" class="inp"></div>
+      <div><label class="lbl">Comida: a</label><input type="time" id="u-cf" class="inp"></div>
+      <div><label class="lbl">Estatus</label><select id="u-activo" class="inp"><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+      <div class="md:col-span-3 flex justify-end gap-2"><button type="button" class="btn btn-sec" onclick="cancelarUsuario()">Cancelar</button><button type="submit" class="btn btn-main" id="u-ok">Guardar usuario</button></div>
+    </form>
+  </div>
+  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Nombre</th><th>Usuario</th><th>Plaza</th><th>Rol</th><th>Horario de comida</th><th>Estatus</th><th class="text-right">Acciones</th></tr></thead><tbody id="u-body"></tbody></table></div>
+  <p class="text-[11px] text-slate-500">Las contraseñas se guardan cifradas (nadie puede verlas). Para recuperar una, edita el usuario y asigna una nueva.</p>
+</section>
+</main>
+
+<!-- DETALLE DE TICKET -->
+<div id="modal-det" class="modal"><div class="glass-card p-5 space-y-4">
+  <div class="flex items-start justify-between gap-3"><div><div class="text-xs text-slate-400">Folio</div><div id="d-folio" class="text-xl font-extrabold text-white font-mono"></div></div><button type="button" class="btn btn-sec" onclick="cerrarModal()">Cerrar ✕</button></div>
+  <div id="d-datos" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+  <div><div class="lbl">Descripción</div><div id="d-desc" class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-sm whitespace-pre-wrap"></div></div>
+  <div id="d-fotos-wrap" class="oculto"><div class="lbl">Evidencia (foto / captura) — toca para ampliar</div><div id="d-fotos" class="flex flex-wrap gap-2"></div></div>
+  <div id="d-atencion" class="oculto rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 text-sm space-y-1"></div>
+  <div id="d-asignar" class="oculto rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
+    <div class="lbl text-emerald-300">Asignar atención y avisar por WhatsApp</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><select id="d-atiende" class="inp" onchange="infoComida()"></select><input type="datetime-local" id="d-hora" class="inp"></div>
+    <div id="d-comida-info" class="text-[11px] text-slate-400"></div>
+    <div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-sec" id="d-wa-reenviar" onclick="enviarWhatsApp()">Reenviar WhatsApp</button><button type="button" class="btn btn-main" id="d-asignar-btn" onclick="asignar()">Asignar y notificar por WhatsApp</button></div>
+  </div>
+  <div id="d-gestion" class="oculto rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+    <div class="lbl text-amber-300">Actualizar estatus (queda registrado en el historial)</div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="d-nuevo" class="inp"></select><input id="d-nota" class="inp sm:col-span-2" maxlength="300" placeholder="Nota (opcional)"></div>
+    <div class="flex justify-end"><button type="button" class="btn btn-main" id="d-guardar" onclick="aplicarEstatus()">Guardar cambio</button></div>
+  </div>
+  <div id="d-cancelar" class="oculto"><button type="button" class="btn btn-red" onclick="cancelarPropio()">Cancelar mi solicitud</button></div>
+  <div><div class="lbl">Historial de seguimiento</div><ol id="d-hist" class="space-y-2 text-xs"></ol></div>
+</div></div>
+<div id="toast" class="oculto fixed bottom-5 right-5 z-[90] px-4 py-3 rounded-xl text-sm font-semibold shadow-2xl"></div>
+
+<script>
+function sha256Hex(str) {
+    const K = [], H = [];
+    for (let p = 2, n = 0; n < 64; p++) {
+        let primo = true;
+        for (let i = 2; i * i <= p; i++) if (p % i === 0) { primo = false; break; }
+        if (primo) { if (n < 8) H[n] = (Math.pow(p, 0.5) % 1 * 4294967296) | 0; K[n++] = (Math.pow(p, 1 / 3) % 1 * 4294967296) | 0; }
+    }
+    const rr = (v, a) => (v >>> a) | (v << (32 - a));
+    const s = unescape(encodeURIComponent(str)), l = s.length, w = [];
+    for (let i = 0; i < l; i++) w[i >> 2] = (w[i >> 2] | 0) | (s.charCodeAt(i) << (24 - (i % 4) * 8));
+    w[l >> 2] = (w[l >> 2] | 0) | (0x80 << (24 - (l % 4) * 8));
+    w[(((l + 8) >> 6) + 1) * 16 - 1] = l * 8;
+    let h = H.slice(0, 8);
+    for (let j = 0; j < w.length; j += 16) {
+        const x = [];
+        for (let i = 0; i < 16; i++) x[i] = w[j + i] | 0;
+        for (let i = 16; i < 64; i++) {
+            const s0 = rr(x[i - 15], 7) ^ rr(x[i - 15], 18) ^ (x[i - 15] >>> 3), s1 = rr(x[i - 2], 17) ^ rr(x[i - 2], 19) ^ (x[i - 2] >>> 10);
+            x[i] = (x[i - 16] + s0 + x[i - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, hh] = h;
+        for (let i = 0; i < 64; i++) {
+            const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + x[i]) | 0;
+            const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        h = [h[0] + a | 0, h[1] + b | 0, h[2] + c | 0, h[3] + d | 0, h[4] + e | 0, h[5] + f | 0, h[6] + g | 0, h[7] + hh | 0];
+    }
+    return h.map(v => ('00000000' + (v >>> 0).toString(16)).slice(-8)).join('');
+}
+// =====================================================
+//  TICKETS DE SISTEMAS
+// =====================================================
+const CFG = window.PIBE_NUBE || {}, BASE = String(CFG.databaseURL || '').replace(/\/+$/, ''), ROOT = (CFG.ruta || 'pibe') + '/tk', NUBE = !!BASE;
+const LS_KEY = 'pibe_tk_local_v1', SESION = 'PIBE_TK_SESION', POLL_MS = 15000;
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
+
+const PRIORIDADES = {
+  P1_CRITICA: { nombre: 'Crítica', desc: 'Operación detenida', estilo: 'background:rgba(220,38,38,.22);color:#fecaca;border-color:rgba(220,38,38,.6)', orden: 1 },
+  P2_ALTA: { nombre: 'Alta', desc: 'Afectación importante', estilo: 'background:rgba(249,115,22,.2);color:#fdba74;border-color:rgba(249,115,22,.55)', orden: 2 },
+  P3_MEDIA: { nombre: 'Media', desc: 'Afectación parcial', estilo: 'background:rgba(234,179,8,.18);color:#fde047;border-color:rgba(234,179,8,.5)', orden: 3 },
+  P4_BAJA: { nombre: 'Baja', desc: 'Incidencia menor', estilo: 'background:rgba(82,176,67,.18);color:#86efac;border-color:rgba(82,176,67,.5)', orden: 4 }
+};
+const ESTATUS = {
+  NUEVO: { desc: 'Ticket recién generado', estilo: 'background:rgba(56,189,248,.15);color:#7dd3fc;border-color:rgba(56,189,248,.45)' },
+  PENDIENTE: { desc: 'En espera de atención', estilo: 'background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.45)' },
+  EN_REVISION: { desc: 'En proceso de diagnóstico', estilo: 'background:rgba(168,85,247,.15);color:#d8b4fe;border-color:rgba(168,85,247,.45)' },
+  EN_PROCESO: { desc: 'Atención en curso', estilo: 'background:rgba(59,130,246,.18);color:#93c5fd;border-color:rgba(59,130,246,.5)' },
+  ESCALADO: { desc: 'Canalizado para atención especializada', estilo: 'background:rgba(244,63,94,.15);color:#fda4af;border-color:rgba(244,63,94,.45)' },
+  RESUELTO: { desc: 'Problema solucionado', estilo: 'background:rgba(82,176,67,.18);color:#86efac;border-color:rgba(82,176,67,.5)' },
+  CERRADO: { desc: 'Ticket finalizado', estilo: 'background:rgba(100,116,139,.2);color:#cbd5e1;border-color:rgba(100,116,139,.5)' },
+  CANCELADO: { desc: 'Solicitud cancelada', estilo: 'background:rgba(71,85,105,.2);color:#94a3b8;border-color:rgba(71,85,105,.5)' }
+};
+const PLAZAS = ['CDMX', 'VER', 'MTY', 'MER', 'CHI', 'TIJ', 'GDL', 'SON', 'VSA', 'Otra (foránea)'];
+const chip = (estilo, txt) => `<span class="chip" style="${estilo}">${esc(txt)}</span>`;
+const chipPrio = p => PRIORIDADES[p] ? chip(PRIORIDADES[p].estilo, `${p} · ${PRIORIDADES[p].nombre}`) : chip('border-color:#475569', p || '—');
+const chipEst = e => ESTATUS[e] ? chip(ESTATUS[e].estilo, e) : chip('border-color:#475569', e || '—');
+const fmt = iso => iso ? new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+// ---------- catálogo inicial ----------
+const CATEGORIAS_INI = { GENERAL: 'Problemáticas generales de sistemas', ASD: 'Acceso a ASD – AT&T', SERVICIO: 'Solicitudes de servicio' };
+const TOKENS_INI = [
+ ['GENERAL', [['HARDWARE','Falla de equipo de cómputo','P2'],['SOFTWARE','Problemas con programas o aplicaciones','P3'],['RED','Problemas de conexión de red','P2'],['INTERNET','Sin acceso a internet','P1'],['WIFI','Problemas de conexión inalámbrica','P3'],['IMPRESORA','Fallas de impresión','P3'],['CORREO','Problemas con correo electrónico','P3'],['ACCESOS','Solicitud o falla de permisos','P3'],['CONTRASENA','Restablecimiento de contraseña','P3'],['SERVIDOR','Fallas en servidores','P1'],['SISTEMA','Error en sistema empresarial','P1'],['ERP','Problemas con sistema ERP','P1'],['TELEFONIA','Fallas de telefonía','P3'],['VPN','Problemas de conexión VPN','P2'],['SEGURIDAD','Incidentes de seguridad informática','P2'],['ANTIVIRUS','Alertas o fallas de antivirus','P2'],['RESPALDO','Problemas con copias de seguridad','P3'],['ACTUALIZACION','Actualización de software','P4'],['CONFIGURACION','Configuración de equipos','P4'],['MANTENIMIENTO','Mantenimiento preventivo o correctivo','P4']]],
+ ['ASD', [['ASD_ACCESO','No puede ingresar a la plataforma ASD','P2'],['ASD_USUARIO','Usuario no reconocido o incorrecto','P2'],['ASD_CONTRASENA','Problemas con contraseña','P2'],['ASD_BLOQUEO','Cuenta bloqueada','P2'],['ASD_PERMISOS','Falta de permisos para ingresar','P3'],['ASD_SESION','Error al iniciar o mantener sesión','P2'],['ASD_PLATAFORMA','Error general en la plataforma','P2'],['ASD_LENTITUD','Plataforma lenta o no responde','P3'],['ASD_CONSULTA','Problemas para consultar información','P3'],['ASD_REPORTES','Problemas para generar o descargar reportes','P3'],['ASD_MODULOS','Error al ingresar a un módulo','P3'],['ASD_INFORMACION','Información incorrecta o no disponible','P3'],['ASD_DISPONIBILIDAD','Plataforma fuera de servicio','P1']]],
+ ['SERVICIO', [['ALTA_USUARIO','Alta de nuevo usuario','P3'],['BAJA_USUARIO','Baja de usuario','P3'],['CAMBIO_EQUIPO','Sustitución de equipo','P3'],['ASIGNACION_EQUIPO','Asignación de computadora','P4'],['INSTALACION','Instalación de programas','P4'],['CAPACITACION','Capacitación tecnológica','P4'],['PERMISOS','Asignación de permisos','P4'],['CREACION_CORREO','Creación de correo corporativo','P3'],['CONFIGURAR_IMPRESORA','Configuración de impresora','P4'],['ACCESO_CARPETAS','Acceso a carpetas compartidas','P3'],['SOLICITUD_LICENCIA','Solicitud de licencia','P4'],['ALTA_ASD','Solicitud de acceso a ASD','P3'],['RECUPERACION_ASD','Recuperación de cuenta ASD','P3'],['PERMISOS_ASD','Solicitud de permisos en ASD','P3']]]
+];
+const PRIO_CORTA = { P1: 'P1_CRITICA', P2: 'P2_ALTA', P3: 'P3_MEDIA', P4: 'P4_BAJA' };
+
+// ---------- almacén de datos: Firebase (si hay URL) o navegador ----------
+const Local = {
+  t: null,
+  cargar() { if (!this.t) { try { this.t = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { this.t = {}; } } return this.t; },
+  guardar() { localStorage.setItem(LS_KEY, JSON.stringify(this.t)); },
+  ruta(path, crear) { const p = path.split('/').filter(Boolean); let o = this.cargar(); for (let i = 0; i < p.length - 1; i++) { if (o[p[i]] === null || typeof o[p[i]] !== 'object') { if (!crear) return [null, null]; o[p[i]] = {}; } o = o[p[i]]; } return [o, p[p.length - 1]]; },
+  async get(path) { const [o, k] = this.ruta(path, false); if (!o) return null; return o[k] === undefined ? null : clone(o[k]); },
+  async put(path, v) { const [o, k] = this.ruta(path, true); if (v === null) delete o[k]; else o[k] = clone(v); this.guardar(); return v; },
+  async patch(path, obj) { for (const k in obj) await this.put(path + '/' + k, obj[k]); return obj; },
+  async increment(path) { const n = (await this.get(path) || 0) + 1; await this.put(path, n); return n; },
+  async query(path, hijo, valor) { const todo = await this.get(path) || {}; const r = {}; Object.keys(todo).forEach(k => { if (todo[k] && todo[k][hijo] === valor) r[k] = todo[k]; }); return r; }
+};
+async function rq(path, opc) {
+  opc = opc || {};
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 12000);
+  try {
+    const r = await fetch(`${BASE}/${ROOT}/${path}.json${opc.qs || ''}`, { method: opc.method || 'GET', body: opc.body === undefined ? undefined : JSON.stringify(opc.body), cache: 'no-store', signal: c.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+const Nube = {
+  get: p => rq(p),
+  put: (p, v) => rq(p, { method: 'PUT', body: v }),
+  patch: (p, o) => rq(p, { method: 'PATCH', body: o }),
+  // Incremento atómico en el servidor: dos personas nunca obtienen el mismo número
+  async increment(p) { const r = await rq(p, { method: 'PUT', body: { '.sv': { increment: 1 } } }); return typeof r === 'number' ? r : (await rq(p)); },
+  query: (p, hijo, valor) => rq(p, { qs: `?orderBy=${encodeURIComponent(JSON.stringify(hijo))}&equalTo=${encodeURIComponent(JSON.stringify(valor))}` })
+};
+const S = NUBE ? Nube : Local;
+function estadoNube(ok) {
+  const el = $('nube-estado');
+  if (!NUBE) { el.textContent = '💾 Datos solo en este navegador'; el.style.background = '#334155'; }
+  else if (ok === false) { el.textContent = '⚠️ Sin conexión'; el.style.background = '#92400e'; }
+  else { el.textContent = '☁️ Sincronizado'; el.style.background = '#065f46'; }
+}
+function aviso(txt, ok) {
+  const t = $('toast'); t.textContent = txt; t.style.background = ok === false ? '#9f1239' : '#065f46'; t.style.color = '#fff';
+  t.classList.remove('oculto'); clearTimeout(aviso.h); aviso.h = setTimeout(() => t.classList.add('oculto'), 3800);
+}
+
+// ---------- contraseñas (todas se guardan cifradas) ----------
+const hashPass = (user, pass) => 'sha256$' + sha256Hex('PIBE-TK::' + user.toLowerCase() + '::' + pass);
+const clave = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---------- estado ----------
+let usuario = null, catalogo = { cats: {}, tokens: {} }, misTickets = [], todosTickets = [], detalle = null, tokenEditando = null, pollH = null;
+const esAdmin = () => !!usuario && usuario.rol === 'ADMIN';
+const esSistemas = () => !!usuario && (usuario.rol === 'ADMIN' || usuario.rol === 'SISTEMAS');
+
+async function inicializar() {
+  try {
+    if (!await S.get('usuarios/admin')) await S.put('usuarios/admin', { id: 'admin', nombre: 'Administrador de Sistemas', username: 'admin', pass: hashPass('admin', 'admin123'), rol: 'ADMIN', plaza: 'CDMX', activo: true, creado: new Date().toISOString() });
+    if (!await S.get('categorias')) await S.put('categorias', Object.fromEntries(Object.entries(CATEGORIAS_INI).map(([id, n]) => [id, { id, nombre: n }])));
+    if (!await S.get('tokens')) {
+      const t = {};
+      TOKENS_INI.forEach(([cat, lista]) => lista.forEach(([id, d, p]) => { t[id] = { id, categoriaId: cat, descripcion: d, prioridad: PRIO_CORTA[p], activo: true }; }));
+      await S.put('tokens', t);
+    }
+    estadoNube(true);
+  } catch (e) { estadoNube(false); }
+}
+async function cargarCatalogo() {
+  catalogo.cats = await S.get('categorias') || {};
+  catalogo.tokens = await S.get('tokens') || {};
+}
+
+// ---------- acceso (solo personal de Sistemas) ----------
+const GATE = 'PIBE_TK_ADMIN_GATE', LOCAL_MIS = 'pibe_tk_mis_v1';
+function abrirLogin() { $('login-overlay').classList.remove('oculto'); setTimeout(() => $('login-user').focus(), 50); }
+function cerrarLogin() { $('login-overlay').classList.add('oculto'); $('login-error').classList.add('oculto'); }
+async function iniciarSesion(e) {
+  e.preventDefault();
+  const user = $('login-user').value.trim().toLowerCase(), pass = $('login-pass').value, err = $('login-error');
+  $('login-btn').disabled = true;
+  try {
+    const u = /^[a-z0-9._-]{3,30}$/.test(user) ? await S.get('usuarios/' + user) : null;
+    if (!u || u.activo === false || !['ADMIN', 'SISTEMAS'].includes(u.rol) || u.pass !== hashPass(user, pass)) { err.textContent = 'Usuario o contraseña incorrectos.'; err.classList.remove('oculto'); return; }
+    err.classList.add('oculto'); sessionStorage.setItem(SESION, user); $('login-form').reset();
+    usuario = u; cerrarLogin(); await aplicarSesion();
+  } catch (x) { err.textContent = 'No se pudo conectar. Revisa tu internet.'; err.classList.remove('oculto'); estadoNube(false); }
+  finally { $('login-btn').disabled = false; }
+}
+function marcarGate() {
+  try {
+    if (usuario && usuario.rol === 'ADMIN') localStorage.setItem(GATE, JSON.stringify({ u: usuario.id, exp: Date.now() + 8 * 3600 * 1000 }));
+    else localStorage.removeItem(GATE);
+  } catch (e) {}
+}
+function cerrarSesion() {
+  sessionStorage.removeItem(SESION); try { localStorage.removeItem(GATE); } catch (e) {}
+  usuario = null; cerrarModal(); cancelarToken(); cancelarUsuario();
+  document.body.classList.remove('autenticado', 'es-admin');
+  ['panel', 'tokens', 'usuarios'].forEach(x => $('tab-' + x).classList.add('oculto'));
+  $('t-staff-nota').classList.add('oculto'); $('t-foto-req').classList.remove('oculto');
+  irTab('nuevo');
+}
+async function aplicarSesion() {
+  document.body.classList.add('autenticado');
+  document.body.classList.toggle('es-admin', esAdmin());
+  marcarGate();
+  $('sesion-nombre').textContent = `${usuario.nombre} · ${esAdmin() ? 'Administrador' : 'Sistemas'}`;
+  $('tab-panel').classList.toggle('oculto', !esSistemas());
+  $('tab-tokens').classList.toggle('oculto', !esAdmin());
+  $('tab-usuarios').classList.toggle('oculto', !esAdmin());
+  $('t-staff-nota').classList.remove('oculto'); $('t-foto-req').classList.add('oculto');
+  irTab(esSistemas() ? 'panel' : 'nuevo');
+}
+async function restaurarSesion() {
+  const id = sessionStorage.getItem(SESION);
+  if (!id) return;
+  try { const u = await S.get('usuarios/' + id); if (u && u.activo !== false && ['ADMIN', 'SISTEMAS'].includes(u.rol)) { usuario = u; await aplicarSesion(); } } catch (e) { estadoNube(false); }
+}
+
+function irTab(t) {
+  if ((t === 'panel' && !esSistemas()) || ((t === 'tokens' || t === 'usuarios') && !esAdmin())) t = 'nuevo';
+  ['nuevo', 'mis', 'panel', 'tokens', 'usuarios'].forEach(x => { $('sec-' + x).classList.toggle('oculto', x !== t); $('tab-' + x).classList.toggle('on', x === t); });
+  if (t === 'nuevo') { cargarCatalogo().then(llenarTokensTicket).catch(() => estadoNube(false)); }
+  if (t === 'mis') cargarMis();
+  if (t === 'panel') cargarPanel();
+  if (t === 'tokens') { cargarCatalogo().then(() => { llenarSelectoresToken(); renderTokens(); }); }
+  if (t === 'usuarios') renderUsuarios();
+}
+const tabActual = () => ['nuevo', 'mis', 'panel', 'tokens', 'usuarios'].find(x => !$('sec-' + x).classList.contains('oculto'));
+function refrescarAuto() {
+  if (document.hidden || $('modal-det').classList.contains('on')) return;
+  const t = tabActual();
+  if (t === 'mis') cargarMis(); else if (t === 'panel' && esSistemas()) cargarPanel();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarAuto(); });
+
+function llenarSelectores() {
+  const opEst = Object.keys(ESTATUS).map(e => `<option value="${e}">${e}</option>`).join('');
+  $('mis-filtro').innerHTML = '<option value="">Todos los estatus</option>' + opEst;
+  $('p-estatus').innerHTML = '<option value="">Todos los estatus</option>' + opEst;
+  $('p-prio').innerHTML = '<option value="">Todas las prioridades</option>' + Object.keys(PRIORIDADES).map(p => `<option value="${p}">${p} · ${PRIORIDADES[p].nombre}</option>`).join('');
+  $('tk-prio').innerHTML = Object.keys(PRIORIDADES).map(p => `<option value="${p}">${p} · ${PRIORIDADES[p].nombre} (${PRIORIDADES[p].desc})</option>`).join('');
+  $('u-plaza').innerHTML = PLAZAS.map(p => `<option>${esc(p)}</option>`).join('');
+  $('t-plaza').innerHTML = '<option value="">Selecciona...</option>' + PLAZAS.map(p => `<option>${esc(p)}</option>`).join('');
+}
+
+// ---------- claves de seguimiento y lista local ----------
+const hashClave = (folio, clave) => 'sha256$' + sha256Hex('PIBE-TK-CLAVE::' + folio + '::' + String(clave).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+function generarClave() {
+  const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = new Uint32Array(8); crypto.getRandomValues(b);
+  const c = Array.from(b, x => al[x % al.length]).join(''); return c.slice(0, 4) + '-' + c.slice(4);
+}
+function leerLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_MIS) || '[]') || []; } catch (e) { return []; } }
+function guardarLocal(folio, clave) { try { const l = leerLocal().filter(x => x.folio !== folio); l.unshift({ folio, clave }); localStorage.setItem(LOCAL_MIS, JSON.stringify(l.slice(0, 100))); } catch (e) {} }
+const claveLocal = folio => (leerLocal().find(x => x.folio === folio) || {}).clave;
+
+// ---------- fotos ----------
+let fotos = [];
+function comprimir(file) {
+  return new Promise((ok, ko) => {
+    const fr = new FileReader(); fr.onerror = ko;
+    fr.onload = () => { const im = new Image(); im.onerror = ko; im.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', 0.72)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+async function elegirFotos(inp) {
+  for (const f of Array.from(inp.files)) {
+    if (fotos.length >= 3) { aviso('Máximo 3 imágenes.', false); break; }
+    if (!/^image\//.test(f.type)) { aviso('Solo se admiten imágenes.', false); continue; }
+    try { fotos.push(await comprimir(f)); } catch (e) { aviso('No se pudo leer una imagen.', false); }
+  }
+  inp.value = ''; pintarFotos();
+}
+function quitarFoto(i) { fotos.splice(i, 1); pintarFotos(); }
+function pintarFotos() {
+  $('t-fotos').innerHTML = fotos.map((f, i) => `<div class="relative"><img src="${f}" alt="Evidencia ${i + 1}" class="h-20 w-20 object-cover rounded-lg border border-slate-700"><button type="button" onclick="quitarFoto(${i})" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 text-xs leading-none">✕</button></div>`).join('');
+}
+
+// ---------- NUEVO TICKET (público) ----------
+function llenarTokensTicket() {
+  const sel = $('t-token'), previo = sel.value;
+  const porCat = {};
+  Object.values(catalogo.tokens).filter(t => t.activo !== false).forEach(t => { (porCat[t.categoriaId] = porCat[t.categoriaId] || []).push(t); });
+  let h = '<option value="">Selecciona la problemática...</option>';
+  Object.keys(porCat).sort((a, b) => (catalogo.cats[a] ? catalogo.cats[a].nombre : a).localeCompare(catalogo.cats[b] ? catalogo.cats[b].nombre : b, 'es')).forEach(c => {
+    h += `<optgroup label="${esc(catalogo.cats[c] ? catalogo.cats[c].nombre : c)}">` + porCat[c].sort((a, b) => a.id.localeCompare(b.id)).map(t => `<option value="${esc(t.id)}">${esc(t.id)} — ${esc(t.descripcion)}</option>`).join('') + '</optgroup>';
+  });
+  sel.innerHTML = h; if (previo && catalogo.tokens[previo] && catalogo.tokens[previo].activo !== false) sel.value = previo;
+  mostrarPrioridad();
+}
+function mostrarPrioridad() {
+  const t = catalogo.tokens[$('t-token').value];
+  $('t-info').classList.toggle('oculto', !t);
+  if (!t) return;
+  $('t-cat').textContent = catalogo.cats[t.categoriaId] ? catalogo.cats[t.categoriaId].nombre : t.categoriaId;
+  $('t-prio').innerHTML = chipPrio(t.prioridad) + ` <span class="text-slate-400">${esc((PRIORIDADES[t.prioridad] || {}).desc || '')}</span>`;
+}
+async function crearTicket(e) {
+  e.preventDefault();
+  const nombre = $('t-nombre').value.trim(), plaza = $('t-plaza').value, contacto = $('t-contacto').value.trim(), wa = soloDigitos($('t-wa').value);
+  const id = $('t-token').value, desc = $('t-desc').value.trim();
+  if (nombre.length < 3 || !plaza || contacto.length < 5) return aviso('Captura nombre, plaza y un correo de contacto.', false);
+  if (!/^(52)?\d{10}$/.test(wa)) return aviso('Escribe tu WhatsApp a 10 dígitos.', false);
+  if (!id) return aviso('Selecciona la problemática.', false);
+  if (desc.length < 10) return aviso('Describe tu solicitud (mínimo 10 caracteres).', false);
+  if (!fotos.length && !esSistemas()) return aviso('Agrega al menos una foto o captura de la problemática.', false);
+  $('t-ok').disabled = true;
+  try {
+    // la prioridad se toma SIEMPRE del catálogo vigente, nunca del formulario
+    const tok = await S.get('tokens/' + id);
+    if (!tok || tok.activo === false) { await cargarCatalogo(); llenarTokensTicket(); return aviso('Esa problemática ya no está disponible. Elige otra.', false); }
+    const cat = await S.get('categorias/' + tok.categoriaId);
+    const anio = new Date().getFullYear();
+    let folio = '', n = 0, intentos = 0;
+    do {
+      n = await S.increment('cont/' + anio);
+      folio = `SIS-${anio}-${String(n).padStart(5, '0')}`;
+      if (!await S.get('tickets/' + folio)) break;
+    } while (++intentos < 6);
+    if (await S.get('tickets/' + folio)) throw new Error('folio duplicado');
+    const clave = generarClave(), ahora = new Date().toISOString(), por = usuario ? usuario.nombre : nombre;
+    const t = {
+      folio, usuarioNombre: nombre, usuarioPlaza: plaza, contacto, whatsapp: wa.slice(-10), creadoPor: usuario ? 'Sistemas: ' + usuario.nombre : 'Solicitante (sin cuenta)',
+      claveHash: hashClave(folio, clave), nFotos: fotos.length,
+      tokenId: tok.id, categoria: cat ? cat.nombre : tok.categoriaId, problematica: tok.descripcion,
+      descripcion: desc, prioridad: tok.prioridad, estatus: 'NUEVO', creadoEn: ahora, actualizadoEn: ahora,
+      historial: { [clave_()]: { fecha: ahora, de: '', a: 'NUEVO', por, nota: usuario ? 'Ticket generado por Sistemas' : 'Ticket generado' } }
+    };
+    const nf = fotos.length;
+    if (nf) await S.put('adjuntos/' + folio, Object.fromEntries(fotos.map((f, i) => ['f' + i, f])));
+    await S.put('tickets/' + folio, t);
+    guardarLocal(folio, clave);
+    $('form-ticket').reset(); fotos = []; pintarFotos(); mostrarPrioridad();
+    const r = $('t-resultado');
+    r.innerHTML = `<div class="text-[#86efac] font-bold">✔ Ticket generado correctamente</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+      <div><span class="text-slate-400">Folio:</span> <b class="font-mono text-white text-base">${esc(folio)}</b></div>
+      <div><span class="text-slate-400">Clave de seguimiento:</span> <b class="font-mono text-amber-300 text-base">${esc(clave)}</b></div>
+      <div><span class="text-slate-400">Fecha y hora:</span> ${esc(fmt(ahora))}</div>
+      <div><span class="text-slate-400">Prioridad:</span> ${chipPrio(t.prioridad)}</div>
+      <div><span class="text-slate-400">Problemática:</span> ${esc(t.problematica)}</div>
+      <div><span class="text-slate-400">Estatus:</span> ${chipEst('NUEVO')} <span class="text-slate-400">· Fotos: ${nf}</span></div></div>
+      <div class="text-xs text-amber-200">Anota o captura tu folio y tu clave: con ellos consultas el avance. También quedan guardados en este navegador.</div>
+      <div class="flex justify-end"><button type="button" class="btn btn-sec" onclick="irTab('mis')">Ver mis solicitudes →</button></div>`;
+    r.classList.remove('oculto'); estadoNube(true);
+  } catch (x) { aviso('No se pudo generar el ticket. Revisa tu conexión e inténtalo de nuevo.', false); estadoNube(false); }
+  finally { $('t-ok').disabled = false; }
+}
+const clave_ = clave;
+const soloDigitos = v => String(v || '').replace(/\D/g, '');
+
+// ---------- CONSULTA / MIS SOLICITUDES ----------
+async function consultarTicket(e) {
+  e.preventDefault();
+  const folio = $('c-folio').value.trim().toUpperCase(), cl = $('c-clave').value;
+  if (!/^SIS-\d{4}-\d{5}$/.test(folio)) return aviso('Folio o clave incorrectos.', false);
+  try {
+    const t = await S.get('tickets/' + folio);
+    if (!t || t.claveHash !== hashClave(folio, cl)) return aviso('Folio o clave incorrectos.', false);
+    guardarLocal(folio, cl.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})/, '$1-'));
+    $('c-folio').value = ''; $('c-clave').value = '';
+    await abrirPublico(folio); cargarMis();
+  } catch (x) { aviso('No se pudo consultar. Revisa tu conexión.', false); estadoNube(false); }
+}
+async function cargarMis(manual) {
+  try {
+    const l = leerLocal();
+    const r = await Promise.all(l.map(x => S.get('tickets/' + x.folio).catch(() => null)));
+    misTickets = r.filter((t, i) => t && t.claveHash === hashClave(l[i].folio, l[i].clave));
+    renderMis(); estadoNube(true); if (manual) aviso('Actualizado.');
+  } catch (e) { estadoNube(false); }
+}
+function renderMis() {
+  const f = $('mis-filtro').value;
+  const l = misTickets.filter(t => !f || t.estatus === f).sort((a, b) => (b.creadoEn || '').localeCompare(a.creadoEn || ''));
+  $('mis-body').innerHTML = l.length ? l.map(t => `<tr><td class="font-mono font-bold text-white">${esc(t.folio)}</td><td>${esc(fmt(t.creadoEn))}</td><td><b>${esc(t.tokenId)}</b><div class="text-slate-400">${esc(t.problematica)}</div></td><td>${chipPrio(t.prioridad)}</td><td>${chipEst(t.estatus)}</td><td>${resumenAtiende(t)}</td><td><button type="button" class="btn btn-sec" onclick="abrirPublico('${esc(t.folio)}')">Ver detalle</button></td></tr>`).join('')
+    : '<tr><td colspan="7" class="text-center text-slate-500 py-8">Aún no tienes solicitudes en este navegador. Usa folio y clave para consultar una.</td></tr>';
+}
+
+// ---------- PANEL DE SISTEMAS ----------
+async function cargarPanel(manual) {
+  if (!esSistemas()) return;
+  try { todosTickets = Object.values(await S.get('tickets') || {}).filter(Boolean); renderPanel(); estadoNube(true); if (manual) aviso('Actualizado.'); } catch (e) { estadoNube(false); }
+}
+function renderPanel() {
+  const q = $('p-buscar').value.trim().toLowerCase(), fe = $('p-estatus').value, fp = $('p-prio').value;
+  const cuenta = {}; todosTickets.forEach(t => { cuenta[t.estatus] = (cuenta[t.estatus] || 0) + 1; });
+  $('p-resumen').innerHTML = Object.keys(ESTATUS).map(e => `<div class="glass-card p-2.5 text-center cursor-pointer" onclick="$('p-estatus').value='${e}';renderPanel()"><div class="text-xl font-extrabold text-white">${cuenta[e] || 0}</div><div class="text-[9px] text-slate-400 font-bold">${e}</div></div>`).join('');
+  const l = todosTickets.filter(t => (!fe || t.estatus === fe) && (!fp || t.prioridad === fp) && (!q || [t.folio, t.usuarioNombre, t.contacto, t.tokenId, t.problematica, t.categoria, t.descripcion, t.usuarioPlaza].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => ((PRIORIDADES[a.prioridad] || {}).orden || 9) - ((PRIORIDADES[b.prioridad] || {}).orden || 9) || (b.creadoEn || '').localeCompare(a.creadoEn || ''));
+  $('p-body').innerHTML = l.length ? l.map(t => `<tr><td class="font-mono font-bold text-white">${esc(t.folio)}</td><td>${esc(fmt(t.creadoEn))}</td><td><b>${esc(t.usuarioNombre)}</b><div class="text-slate-400">${esc(t.usuarioPlaza)} · ${esc(t.contacto)}${t.whatsapp ? ' · WA ' + esc(t.whatsapp) : ''}</div></td><td><b>${esc(t.tokenId)}</b> ${t.nFotos ? '📷' : ''}<div class="text-slate-400">${esc(t.categoria)}</div></td><td>${chipPrio(t.prioridad)}</td><td>${chipEst(t.estatus)}</td><td>${t.atiende ? resumenAtiende(t) : '<span class="text-amber-300">Sin asignar</span>'}</td><td><button type="button" class="btn btn-sec" onclick="abrirDetalle('${esc(t.folio)}')">Abrir</button></td></tr>`).join('')
+    : '<tr><td colspan="8" class="text-center text-slate-500 py-8">No hay tickets con esos filtros.</td></tr>';
+}
+
+// ---------- DETALLE / HISTORIAL / ESTATUS ----------
+let detalleClave = null;
+async function abrirDetalle(folio) {            // solo personal de Sistemas
+  if (!esSistemas()) return aviso('No tienes acceso a este ticket.', false);
+  try {
+    const t = await S.get('tickets/' + folio);
+    if (!t) return aviso('El ticket ya no existe.', false);
+    await cargarStaff(); detalle = t; detalleClave = null; pintarDetalle(); $('modal-det').classList.add('on');
+  } catch (e) { aviso('No se pudo abrir el ticket.', false); }
+}
+async function abrirPublico(folio) {            // solicitante: requiere clave de seguimiento
+  const cl = claveLocal(folio);
+  try {
+    const t = await S.get('tickets/' + folio);
+    if (!t || !cl || t.claveHash !== hashClave(folio, cl)) return aviso('No tienes acceso a este ticket.', false);
+    if (esSistemas()) await cargarStaff(); detalle = t; detalleClave = cl; pintarDetalle(); $('modal-det').classList.add('on');
+  } catch (e) { aviso('No se pudo abrir el ticket.', false); }
+}
+function pintarDetalle() {
+  const t = detalle;
+  $('d-folio').textContent = t.folio;
+  $('d-datos').innerHTML = [['Fecha y hora de creación', esc(fmt(t.creadoEn))], ['Solicitante', `${esc(t.usuarioNombre)} <span class="text-slate-400">(${esc(t.usuarioPlaza)})</span>`], ['Contacto', esc(t.contacto || '—') + (esSistemas() ? `<div class="font-mono text-slate-300">WhatsApp: ${esc(t.whatsapp || '—')}</div>` : '')], ['Creado por', esc(t.creadoPor || '—')], ['Categoría', esc(t.categoria)], ['Problemática', `<b>${esc(t.tokenId)}</b> — ${esc(t.problematica)}`], ['Prioridad', chipPrio(t.prioridad)], ['Estatus actual', chipEst(t.estatus)]].map(([k, v]) => `<div><div class="lbl">${k}</div><div>${v}</div></div>`).join('');
+  $('d-desc').textContent = t.descripcion;
+  $('d-gestion').classList.toggle('oculto', !esSistemas());
+  $('d-nuevo').innerHTML = Object.keys(ESTATUS).map(e => `<option value="${e}"${e === t.estatus ? ' selected' : ''}>${e} — ${ESTATUS[e].desc}</option>`).join('');
+  $('d-nota').value = '';
+  $('d-cancelar').classList.toggle('oculto', esSistemas() || !detalleClave || !['NUEVO', 'PENDIENTE'].includes(t.estatus));
+  const h = Object.values(t.historial || {}).sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+  $('d-hist').innerHTML = h.map(x => `<li class="rounded-lg border border-slate-800 bg-slate-900/60 p-2.5"><div class="flex flex-wrap items-center gap-2">${x.tipo ? chip('border-color:#475569;color:#cbd5e1', x.tipo === 'ASIGNACION' ? '👤 Asignación' : '💬 WhatsApp') : (x.de ? chipEst(x.de) + ' → ' : '') + chipEst(x.a)}<span class="text-slate-400">${esc(fmt(x.fecha))} · ${esc(x.por)}</span></div>${x.nota ? `<div class="mt-1 text-slate-300">${esc(x.nota)}</div>` : ''}</li>`).join('');
+  pintarAtencion();
+  $('d-fotos-wrap').classList.toggle('oculto', !t.nFotos); $('d-fotos').innerHTML = '';
+  if (t.nFotos) S.get('adjuntos/' + t.folio).then(a => {
+    if (!detalle || detalle.folio !== t.folio) return;
+    $('d-fotos').innerHTML = Object.values(a || {}).filter(x => /^data:image\/(jpeg|png|webp);base64,/.test(x)).map(x => `<img src="${x}" alt="Evidencia" class="max-h-28 rounded-lg border border-slate-700 cursor-zoom-in" onclick="this.classList.toggle('max-h-28');this.classList.toggle('max-w-full')">`).join('') || '<span class="text-xs text-slate-500">Sin imágenes disponibles.</span>';
+  }).catch(() => {});
+}
+
+// ---------- ASIGNACIÓN DE ATENCIÓN + WHATSAPP ----------
+let listaStaff = [];
+async function cargarStaff() {
+  try { listaStaff = Object.values(await S.get('usuarios') || {}).filter(u => u && u.activo !== false && ['ADMIN', 'SISTEMAS'].includes(u.rol)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); } catch (e) { listaStaff = []; }
+}
+const aMin = hhmm => { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const enComida = (ini, fin, fecha) => { const a = aMin(ini), b = aMin(fin); if (a === null || b === null) return false; const h = fecha.getHours() * 60 + fecha.getMinutes(); return h >= a && h < b; };
+const fmtDia = iso => new Date(iso).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtHr = iso => new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+const aInputLocal = iso => { if (!iso) return ''; const d = new Date(iso), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+function resumenAtiende(t) {
+  if (!t.atiende) return '<span class="text-slate-500">Por asignar</span>';
+  return `<b>${esc(t.atiende.nombre)}</b>` + (t.horaAtencion ? `<div class="text-slate-400">${esc(fmtDia(t.horaAtencion))}, ${esc(fmtHr(t.horaAtencion))}</div>` : '');
+}
+function pintarAtencion() {
+  const t = detalle, a = t.atiende, box = $('d-atencion');
+  box.classList.toggle('oculto', !a && esSistemas());
+  if (!esSistemas() || a) {
+    box.innerHTML = a
+      ? `<div class="lbl text-sky-300">Atención de tu solicitud</div>
+         <div><span class="text-slate-400">Te atiende:</span> <b class="text-white">${esc(a.nombre)}</b></div>
+         ${t.horaAtencion ? `<div><span class="text-slate-400">Hora programada:</span> <b>${esc(fmtDia(t.horaAtencion))}, ${esc(fmtHr(t.horaAtencion))} h</b></div>` : ''}
+         ${a.comidaIni && a.comidaFin ? `<div class="text-xs text-amber-200">🍽 Horario de comida de ${esc(a.nombre)}: ${esc(a.comidaIni)} – ${esc(a.comidaFin)} h. En ese horario no se le interrumpe.</div>` : ''}`
+      : `<div class="lbl text-sky-300">Atención de tu solicitud</div><div class="text-slate-300">Aún no se asigna a una persona de Sistemas. Te avisaremos por WhatsApp.</div>`;
+    box.classList.remove('oculto');
+  }
+  const ver = esSistemas(); $('d-asignar').classList.toggle('oculto', !ver);
+  if (!ver) return;
+  $('d-atiende').innerHTML = '<option value="">Selecciona a quién atenderá...</option>' + listaStaff.map(u => `<option value="${esc(u.id)}">${esc(u.nombre)}${u.comidaIni && u.comidaFin ? ' (comida ' + esc(u.comidaIni) + '–' + esc(u.comidaFin) + ')' : ''}</option>`).join('');
+  $('d-atiende').value = a ? a.id : ''; $('d-hora').value = aInputLocal(t.horaAtencion);
+  $('d-wa-reenviar').classList.toggle('oculto', !a);
+  infoComida();
+}
+function infoComida() {
+  const u = listaStaff.find(x => x.id === $('d-atiende').value);
+  $('d-comida-info').textContent = !u ? '' : (u.comidaIni && u.comidaFin ? `🍽 ${u.nombre} come de ${u.comidaIni} a ${u.comidaFin}: no se puede programar en ese horario.` : `${u.nombre} no tiene horario de comida registrado (el admin puede agregarlo en Usuarios).`);
+}
+function urlWhatsApp(t) {
+  const n = soloDigitos(t.whatsapp); if (n.length < 10 || !t.atiende || !t.horaAtencion) return '';
+  const a = t.atiende;
+  const msg = `Hola ${t.usuarioNombre}, te escribe el Departamento de Sistemas de PIBE LOGISTIC.\n\nTu ticket *${t.folio}* (${t.problematica}) será atendido por *${a.nombre}* el ${fmtDia(t.horaAtencion)} a las *${fmtHr(t.horaAtencion)} h*.` + (a.comidaIni && a.comidaFin ? `\n\n(Horario de comida de ${a.nombre}: ${a.comidaIni} a ${a.comidaFin} h, por favor evita interrumpir en ese horario.)` : '') + `\n\nPuedes consultar el avance con tu folio y clave de seguimiento.`;
+  return `https://wa.me/52${n.slice(-10)}?text=${encodeURIComponent(msg)}`;
+}
+async function asignar() {
+  if (!esSistemas() || !detalle) return;
+  const u = listaStaff.find(x => x.id === $('d-atiende').value), v = $('d-hora').value;
+  if (!u) return aviso('Selecciona la persona que atenderá.', false);
+  if (!v) return aviso('Indica la hora de atención.', false);
+  const f = new Date(v); if (isNaN(f)) return aviso('Hora no válida.', false);
+  if (f.getTime() < Date.now() - 5 * 60000) return aviso('La hora de atención ya pasó.', false);
+  if (enComida(u.comidaIni, u.comidaFin, f)) return aviso(`${u.nombre} está en su horario de comida (${u.comidaIni}–${u.comidaFin}). Elige otra hora.`, false);
+  const ventana = window.open('', '_blank');          // se abre en el clic para que el navegador no lo bloquee
+  $('d-asignar-btn').disabled = true;
+  try {
+    const ahora = new Date().toISOString(), iso = f.toISOString();
+    await S.patch('tickets/' + detalle.folio, { atiende: { id: u.id, nombre: u.nombre, comidaIni: u.comidaIni || '', comidaFin: u.comidaFin || '' }, horaAtencion: iso, actualizadoEn: ahora,
+      ['historial/' + clave_()]: { tipo: 'ASIGNACION', fecha: ahora, a: detalle.estatus, por: usuario.nombre, nota: `Asignado a ${u.nombre} para el ${fmtDia(iso)} a las ${fmtHr(iso)} h` } });
+    detalle = await S.get('tickets/' + detalle.folio); pintarDetalle(); cargarPanel();
+    const url = urlWhatsApp(detalle);
+    if (url && ventana) { ventana.location.href = url; await registrarWA(); aviso('Asignado. Se abrió WhatsApp con el mensaje listo: solo presiona Enviar.'); }
+    else { if (ventana) ventana.close(); aviso(url ? 'Asignado.' : 'Asignado, pero el solicitante no tiene WhatsApp válido.', !!url); }
+  } catch (e) { if (ventana) ventana.close(); aviso('No se pudo asignar. Revisa tu conexión.', false); }
+  finally { $('d-asignar-btn').disabled = false; }
+}
+async function enviarWhatsApp() {
+  if (!esSistemas() || !detalle) return;
+  const url = urlWhatsApp(detalle); if (!url) return aviso('Falta asignación o WhatsApp válido del solicitante.', false);
+  window.open(url, '_blank'); await registrarWA();
+}
+async function registrarWA() {
+  try { const ahora = new Date().toISOString(); await S.patch('tickets/' + detalle.folio, { ['historial/' + clave_()]: { tipo: 'WHATSAPP', fecha: ahora, a: detalle.estatus, por: usuario.nombre, nota: `Aviso por WhatsApp abierto para enviar al ${detalle.whatsapp}` } }); detalle = await S.get('tickets/' + detalle.folio); pintarDetalle(); } catch (e) {}
+}
+
+function cerrarModal() { $('modal-det').classList.remove('on'); detalle = null; detalleClave = null; }
+async function registrarCambio(folio, nuevo, nota, permitido) {
+  const t = await S.get('tickets/' + folio);
+  if (!t) throw new Error('no existe');
+  if (!permitido(t)) { aviso('No tienes permiso para esta acción.', false); return null; }
+  if (!ESTATUS[nuevo]) throw new Error('estatus inválido');
+  if (t.estatus === nuevo) { aviso('El ticket ya tiene ese estatus.', false); return null; }
+  const ahora = new Date().toISOString();
+  await S.patch('tickets/' + folio, { estatus: nuevo, actualizadoEn: ahora, ['historial/' + clave_()]: { fecha: ahora, de: t.estatus, a: nuevo, por: usuario ? usuario.nombre : t.usuarioNombre, nota: nota || '' } });
+  return await S.get('tickets/' + folio);
+}
+async function aplicarEstatus() {
+  if (!esSistemas() || !detalle) return;
+  $('d-guardar').disabled = true;
+  try {
+    const t = await registrarCambio(detalle.folio, $('d-nuevo').value, $('d-nota').value.trim(), () => esSistemas());
+    if (t) { detalle = t; pintarDetalle(); aviso('Estatus actualizado y registrado en el historial.'); cargarPanel(); }
+  } catch (e) { aviso('No se pudo actualizar. Revisa tu conexión.', false); }
+  finally { $('d-guardar').disabled = false; }
+}
+async function cancelarPropio() {
+  if (!detalle || !detalleClave || !confirm('¿Cancelar esta solicitud?')) return;
+  const cl = detalleClave;
+  try {
+    const t = await registrarCambio(detalle.folio, 'CANCELADO', 'Cancelado por el solicitante', x => x.claveHash === hashClave(x.folio, cl) && ['NUEVO', 'PENDIENTE'].includes(x.estatus));
+    if (t) { detalle = t; pintarDetalle(); cargarMis(); aviso('Solicitud cancelada.'); }
+  } catch (e) { aviso('No se pudo cancelar.', false); }
+}
+
+// ---------- ADMINISTRACIÓN DE TOKENS ----------
+function llenarSelectoresToken() {
+  $('tk-cat').innerHTML = Object.values(catalogo.cats).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('');
+}
+function renderTokens() {
+  const q = $('tk-buscar').value.trim().toLowerCase();
+  const l = Object.values(catalogo.tokens).filter(t => !q || [t.id, t.descripcion, (catalogo.cats[t.categoriaId] || {}).nombre, t.prioridad].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (((catalogo.cats[a.categoriaId] || {}).nombre || '').localeCompare((catalogo.cats[b.categoriaId] || {}).nombre || '', 'es')) || a.id.localeCompare(b.id));
+  $('tk-body').innerHTML = l.length ? l.map(t => `<tr${t.activo === false ? ' style="opacity:.55"' : ''}><td class="font-mono font-bold text-white">${esc(t.id)}</td><td>${esc((catalogo.cats[t.categoriaId] || {}).nombre || t.categoriaId)}</td><td>${esc(t.descripcion)}</td><td>${chipPrio(t.prioridad)}</td><td>${t.activo === false ? chip('border-color:#64748b;color:#94a3b8', 'Inactivo') : chip('background:rgba(82,176,67,.18);color:#86efac;border-color:rgba(82,176,67,.5)', 'Activo')}</td><td class="text-right whitespace-nowrap"><button type="button" class="btn btn-sec" onclick="editarToken('${esc(t.id)}')">Editar</button> <button type="button" class="btn btn-sec" onclick="alternarToken('${esc(t.id)}')">${t.activo === false ? 'Activar' : 'Desactivar'}</button> <button type="button" class="btn btn-red" onclick="eliminarToken('${esc(t.id)}')">Eliminar</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="text-center text-slate-500 py-8">Sin resultados.</td></tr>';
+}
+async function agregarCategoria() {
+  if (!esAdmin()) return;
+  const nombre = $('cat-nueva').value.trim();
+  if (nombre.length < 3) return aviso('Escribe el nombre de la categoría.', false);
+  const id = nombre.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
+  if (!id) return aviso('Nombre no válido.', false);
+  try {
+    if (await S.get('categorias/' + id)) return aviso('Esa categoría ya existe.', false);
+    await S.put('categorias/' + id, { id, nombre }); $('cat-nueva').value = '';
+    await cargarCatalogo(); llenarSelectoresToken(); $('tk-cat').value = id; aviso('Categoría agregada.');
+  } catch (e) { aviso('No se pudo guardar.', false); estadoNube(false); }
+}
+async function guardarToken(e) {
+  e.preventDefault();
+  if (!esAdmin()) return aviso('Acceso denegado.', false);
+  const edit = $('tk-edit').value, id = $('tk-nombre').value.trim().toUpperCase().replace(/\s+/g, '_');
+  const prio = $('tk-prio').value, cat = $('tk-cat').value, desc = $('tk-desc').value.trim();
+  if (!/^[A-Z0-9_]{2,40}$/.test(id)) return aviso('El nombre solo admite MAYÚSCULAS, números y guion bajo.', false);
+  if (!PRIORIDADES[prio] || !cat || desc.length < 3) return aviso('Completa todos los campos.', false);
+  try {
+    if (!edit && await S.get('tokens/' + id)) return aviso('Ya existe un token con ese nombre.', false);
+    // al editar solo cambian los tokens; los tickets históricos conservan su prioridad y descripción originales
+    await S.put('tokens/' + id, { id, categoriaId: cat, descripcion: desc, prioridad: prio, activo: $('tk-activo').value === '1' });
+    cancelarToken(); await cargarCatalogo(); renderTokens(); aviso(edit ? 'Token actualizado.' : 'Token creado. Ya aparece en los tickets nuevos.');
+  } catch (x) { aviso('No se pudo guardar. Revisa tu conexión.', false); estadoNube(false); }
+}
+function editarToken(id) {
+  const t = catalogo.tokens[id]; if (!t) return;
+  $('tk-edit').value = id; $('tk-nombre').value = id; $('tk-nombre').readOnly = true; $('tk-cat').value = t.categoriaId; $('tk-desc').value = t.descripcion; $('tk-prio').value = t.prioridad; $('tk-activo').value = t.activo === false ? '0' : '1';
+  $('tk-titulo').textContent = 'Editar token ' + id; $('tk-ok').textContent = 'Actualizar token'; window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function cancelarToken() { $('form-token').reset(); $('tk-edit').value = ''; $('tk-nombre').readOnly = false; $('tk-titulo').textContent = 'Nuevo token'; $('tk-ok').textContent = 'Guardar token'; }
+async function alternarToken(id) {
+  if (!esAdmin()) return;
+  try { const t = await S.get('tokens/' + id); if (!t) return; await S.patch('tokens/' + id, { activo: t.activo === false }); await cargarCatalogo(); renderTokens(); aviso(t.activo === false ? 'Token activado.' : 'Token desactivado.'); } catch (e) { aviso('No se pudo actualizar.', false); }
+}
+async function eliminarToken(id) {
+  if (!esAdmin() || !confirm(`¿Eliminar el token ${id}?\n\nLos tickets que ya lo usaron conservan su información. Si solo quieres ocultarlo, mejor desactívalo.`)) return;
+  try { await S.put('tokens/' + id, null); await cargarCatalogo(); renderTokens(); aviso('Token eliminado.'); } catch (e) { aviso('No se pudo eliminar.', false); }
+}
+
+// ---------- USUARIOS ----------
+let listaUsuarios = [];
+async function renderUsuarios() {
+  if (!esAdmin()) return;
+  try { listaUsuarios = Object.values(await S.get('usuarios') || {}).filter(Boolean); } catch (e) { return estadoNube(false); }
+  $('u-body').innerHTML = listaUsuarios.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(u => `<tr><td class="font-semibold text-white">${esc(u.nombre)}</td><td class="font-mono">${esc(u.username)}</td><td>${esc(u.plaza)}</td><td>${chip('border-color:#475569', { ADMIN: 'Administrador', SISTEMAS: 'Sistemas', USUARIO: 'Usuario' }[u.rol] || u.rol)}</td><td>${u.comidaIni && u.comidaFin ? esc(u.comidaIni) + ' – ' + esc(u.comidaFin) : '<span class="text-slate-500">—</span>'}</td><td>${u.activo === false ? chip('border-color:#64748b;color:#94a3b8', 'Inactivo') : chip('background:rgba(82,176,67,.18);color:#86efac;border-color:rgba(82,176,67,.5)', 'Activo')}</td><td class="text-right"><button type="button" class="btn btn-sec" onclick="editarUsuario('${esc(u.id)}')">Editar</button></td></tr>`).join('');
+}
+async function guardarUsuario(e) {
+  e.preventDefault();
+  if (!esAdmin()) return aviso('Acceso denegado.', false);
+  const edit = $('u-edit').value, user = $('u-user').value.trim().toLowerCase(), pass = $('u-pass').value.trim(), rol = $('u-rol').value;
+  if (!/^[a-z0-9._-]{3,30}$/.test(user)) return aviso('Usuario no válido.', false);
+  if (($('u-ci').value && !$('u-cf').value) || (!$('u-ci').value && $('u-cf').value) || ($('u-ci').value && $('u-ci').value >= $('u-cf').value)) return aviso('Horario de comida no válido (la hora inicial debe ser menor a la final).', false);
+  if (!edit && pass.length < 6) return aviso('La contraseña debe tener al menos 6 caracteres.', false);
+  if (edit === 'admin' && (rol !== 'ADMIN' || $('u-activo').value !== '1')) return aviso('La cuenta principal "admin" debe seguir siendo administrador y activa.', false);
+  if (edit && edit === usuario.id && (rol !== 'ADMIN' || $('u-activo').value !== '1')) return aviso('No puedes quitarte tu propio acceso de administrador.', false);
+  try {
+    const previo = edit ? await S.get('usuarios/' + edit) : null;
+    if (!edit && await S.get('usuarios/' + user)) return aviso('Ese usuario ya existe.', false);
+    const u = { id: edit || user, nombre: $('u-nombre').value.trim(), username: edit || user, pass: pass ? hashPass(edit || user, pass) : previo.pass, rol, plaza: $('u-plaza').value, comidaIni: $('u-ci').value || '', comidaFin: $('u-cf').value || '', activo: $('u-activo').value === '1', creado: previo ? previo.creado : new Date().toISOString() };
+    await S.put('usuarios/' + u.id, u); cancelarUsuario(); renderUsuarios(); aviso('Usuario guardado.');
+  } catch (x) { aviso('No se pudo guardar.', false); estadoNube(false); }
+}
+function editarUsuario(id) {
+  const u = listaUsuarios.find(x => x.id === id); if (!u) return;
+  $('u-edit').value = id; $('u-nombre').value = u.nombre; $('u-user').value = u.username; $('u-user').readOnly = true; $('u-pass').value = ''; $('u-pass').required = false; $('u-pass-nota').textContent = '(vacío = conservar la actual)';
+  $('u-plaza').value = u.plaza; $('u-ci').value = u.comidaIni || ''; $('u-cf').value = u.comidaFin || ''; $('u-rol').value = u.rol; $('u-activo').value = u.activo === false ? '0' : '1'; $('u-titulo').textContent = 'Editar usuario'; window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function cancelarUsuario() { $('form-usuario').reset(); $('u-edit').value = ''; $('u-user').readOnly = false; $('u-pass-nota').textContent = ''; $('u-titulo').textContent = 'Nuevo usuario'; }
+
+window.addEventListener('DOMContentLoaded', async () => {
+  llenarSelectores(); estadoNube(true); irTab('nuevo');
+  await inicializar(); await cargarCatalogo().then(llenarTokensTicket).catch(() => estadoNube(false));
+  await restaurarSesion();
+  setInterval(refrescarAuto, POLL_MS);
+  if (/[?&]acceso=1/.test(location.search) && !usuario) abrirLogin();
+});
+</script>
+</body>
+</html>
