@@ -94,3 +94,9 @@ Inventario y Correos tienen cada uno su lista de usuarios. El administrador inic
 Todas las restricciones (dashboard solo admin, tickets ajenos, edición de tokens) se aplican **en el navegador**. Como el sitio es estático y las reglas de Firebase están abiertas (`pibe: .read/.write true`), alguien con conocimientos técnicos podría leer o modificar datos —incluidas las fotos— directamente. La protección real requiere **Firebase Authentication + reglas de seguridad**. Hasta entonces no uses el sistema para información sensible.
 
 > **Sobre WhatsApp:** un mensaje que llegue *solo*, sin presionar Enviar, requiere la API oficial de WhatsApp Business (Meta/Twilio) con un servidor o Cloud Function; un sitio estático en GitHub Pages no puede enviarlo por sí mismo. La solución actual abre el chat con el mensaje ya redactado.
+
+## 📱 Adaptable a cualquier dispositivo
+- Todas las páginas se ajustan a celular, tablet y escritorio (probado a 360, 390, 768 y 1280 px sin desbordes horizontales).
+- `css/responsive.css` + `js/responsive.js` (compartidos): campos a 16 px en celular (el iPhone ya no hace zoom), botones táctiles de 40 px, pestañas con desplazamiento lateral, y las tablas de Tickets, Permisos y Correos se muestran como **tarjetas** en celular. Las tablas grandes de Inventario se desplazan de lado.
+- El formato del permiso de salida se reduce para verse completo en el celular y **vuelve a tamaño normal al imprimir**.
+- Se puede instalar como app (Android/iPhone: "Agregar a pantalla de inicio").

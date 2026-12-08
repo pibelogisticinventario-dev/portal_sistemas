@@ -40,6 +40,8 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;te
 td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem;vertical-align:top}
 #nube-estado{display:inline-block;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
 </style>
+<link rel="stylesheet" href="../../css/responsive.css">
+<script src="../../js/responsive.js" defer></script>
 </head>
 <body class="min-h-screen">
 <style>
@@ -136,7 +138,7 @@ td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem
     <h2 class="text-base font-bold text-white">Mis solicitudes en este navegador</h2>
     <div class="flex gap-2"><select id="mis-filtro" class="inp !w-auto" onchange="renderMis()"><option value="">Todos los estatus</option></select><button type="button" class="btn btn-sec" onclick="cargarMis(true)">↻ Actualizar</button></div>
   </div>
-  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Folio</th><th>Fecha</th><th>Problemática</th><th>Prioridad</th><th>Estatus</th><th>Atiende</th><th></th></tr></thead><tbody id="mis-body"></tbody></table></div>
+  <div class="glass-card overflow-x-auto"><table class="w-full tabla-resp"><thead><tr><th>Folio</th><th>Fecha</th><th>Problemática</th><th>Prioridad</th><th>Estatus</th><th>Atiende</th><th></th></tr></thead><tbody id="mis-body"></tbody></table></div>
   <p class="text-[11px] text-slate-500">Se actualiza solo cada 15 segundos. Solo se muestran los tickets cuya clave conoces.</p>
 </section>
 
@@ -152,7 +154,7 @@ td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem
     </div>
   </div>
   <div id="p-resumen" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
-  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Folio</th><th>Fecha</th><th>Usuario</th><th>Problemática</th><th>Prioridad</th><th>Estatus</th><th>Atiende</th><th></th></tr></thead><tbody id="p-body"></tbody></table></div>
+  <div class="glass-card overflow-x-auto"><table class="w-full tabla-resp"><thead><tr><th>Folio</th><th>Fecha</th><th>Usuario</th><th>Problemática</th><th>Prioridad</th><th>Estatus</th><th>Atiende</th><th></th></tr></thead><tbody id="p-body"></tbody></table></div>
 </section>
 
 <!-- ADMINISTRACIÓN DE TOKENS -->
@@ -176,7 +178,7 @@ td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem
     <h2 class="text-base font-bold text-white">Catálogo de tokens</h2>
     <input id="tk-buscar" class="inp !w-64" placeholder="Buscar por nombre, categoría o descripción..." oninput="renderTokens()">
   </div>
-  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Token</th><th>Categoría</th><th>Descripción</th><th>Prioridad</th><th>Estatus</th><th class="text-right">Acciones</th></tr></thead><tbody id="tk-body"></tbody></table></div>
+  <div class="glass-card overflow-x-auto"><table class="w-full tabla-resp"><thead><tr><th>Token</th><th>Categoría</th><th>Descripción</th><th>Prioridad</th><th>Estatus</th><th class="text-right">Acciones</th></tr></thead><tbody id="tk-body"></tbody></table></div>
   <p class="text-[11px] text-slate-500">Los cambios de prioridad solo aplican a tickets nuevos. Los tokens inactivos no aparecen en solicitudes nuevas, pero se conservan en los tickets históricos.</p>
 </section>
 
@@ -198,7 +200,7 @@ td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem
       <div class="md:col-span-3 flex justify-end gap-2"><button type="button" class="btn btn-sec" onclick="cancelarUsuario()">Cancelar</button><button type="submit" class="btn btn-main" id="u-ok">Guardar usuario</button></div>
     </form>
   </div>
-  <div class="glass-card overflow-x-auto"><table class="w-full"><thead><tr><th>Nombre</th><th>Usuario</th><th>Plaza</th><th>Rol</th><th>Horario de comida</th><th>Estatus</th><th class="text-right">Acciones</th></tr></thead><tbody id="u-body"></tbody></table></div>
+  <div class="glass-card overflow-x-auto"><table class="w-full tabla-resp"><thead><tr><th>Nombre</th><th>Usuario</th><th>Plaza</th><th>Rol</th><th>Horario de comida</th><th>Estatus</th><th class="text-right">Acciones</th></tr></thead><tbody id="u-body"></tbody></table></div>
   <p class="text-[11px] text-slate-500">Las contraseñas se guardan cifradas (nadie puede verlas). Para recuperar una, edita el usuario y asigna una nueva.</p>
 </section>
 </main>

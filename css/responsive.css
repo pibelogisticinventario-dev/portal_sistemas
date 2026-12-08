@@ -1,0 +1,38 @@
+/* PIBE Hub TI — ajustes para cualquier dispositivo (celular, tablet, escritorio) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,canvas,video,svg{max-width:100%}
+body{overflow-wrap:anywhere}
+.overflow-x-auto{-webkit-overflow-scrolling:touch}
+
+/* Celulares: campos a 16px (evita el zoom automático de iPhone) y espacio para botones flotantes */
+@media (max-width:640px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+  body{padding-bottom:64px}
+  #pibe-nav .in{padding:8px 12px}
+  #tabs{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs>*{flex:0 0 auto}
+  #pibe-admin-bar{left:12px!important;right:12px!important;justify-content:flex-end;flex-wrap:wrap;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  #pibe-admin-bar button{padding:6px 10px!important;font-size:11px!important}
+}
+
+/* Pantallas táctiles: áreas de toque cómodas */
+@media (pointer:coarse){
+  button,.btn,.tab,select,a.btn,input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=range]){min-height:40px}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+  #pibe-fab{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+
+/* Tablas en celular: cada fila se muestra como tarjeta (las que llevan class="tabla-resp") */
+@media (max-width:720px){
+  table.tabla-resp{border:0;min-width:0!important}
+  table.tabla-resp thead{display:none}
+  table.tabla-resp,table.tabla-resp tbody,table.tabla-resp tr,table.tabla-resp td{display:block;box-sizing:border-box}
+  table.tabla-resp tr{width:calc(100% - 1rem);margin:.6rem auto;padding:.35rem 0;border:1px solid rgba(71,85,105,.7);border-radius:.9rem;background:rgba(15,23,42,.55)}
+  table.tabla-resp td{width:100%;border:0!important;padding:.3rem .85rem!important;text-align:left!important;overflow-wrap:anywhere}
+  table.tabla-resp td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:#94a3b8;margin-bottom:1px}
+  table.tabla-resp td[data-label=""]::before{display:none}
+  table.tabla-resp td .flex{justify-content:flex-start!important}
+  table.tabla-resp td[colspan]{text-align:center!important}
+  table.tabla-resp td[colspan]::before{display:none}
+}

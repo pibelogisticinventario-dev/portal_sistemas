@@ -64,6 +64,7 @@ canvas#pad{background:#fff;border-radius:.6rem;touch-action:none;width:100%;max-
 .fo-pie{display:flex;justify-content:space-between;padding:4px 12px;font-size:10px;font-weight:700;border-top:3px double #000}
 .fo-sello{margin:6px 12px;padding:4px 8px;border:1px dashed #000;font-size:10px;display:none}
 @page{size:letter portrait;margin:8mm}
+@media print{.fo-hoja{zoom:1!important;width:auto!important;max-width:820px!important}}
 @media print{
   html,body{background:#fff!important}
   body>*:not(#vista-formato){display:none!important}
@@ -76,6 +77,8 @@ body.rol-seguridad #vista-formato{display:none!important}
 @media print{body.rol-seguridad{display:none!important}}
 body.viendo>*:not(#vista-formato):not(script):not(style){display:none!important}
 </style>
+<link rel="stylesheet" href="../../css/responsive.css">
+<script src="../../js/responsive.js" defer></script>
 </head>
 <body class="min-h-screen">
 <style>
@@ -208,7 +211,7 @@ body.viendo>*:not(#vista-formato):not(script):not(style){display:none!important}
     </div>
   </div>
   <div class="overflow-x-auto">
-    <table class="w-full text-left text-xs">
+    <table class="w-full text-left text-xs tabla-resp">
       <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400"><tr>
         <th class="p-3">Folio</th><th class="p-3">Empleado</th><th class="p-3">Tipo</th><th class="p-3">Equipo</th><th class="p-3">Salida / Regreso</th><th class="p-3">Estatus</th><th class="p-3 text-right">Acciones</th>
       </tr></thead>
@@ -231,7 +234,7 @@ body.viendo>*:not(#vista-formato):not(script):not(style){display:none!important}
     <div class="flex gap-2"><button type="button" class="btn btn-sec" onclick="cancelarUsuario()">Cancelar</button><button type="submit" id="btn-guardar-u" class="btn btn-main">Guardar usuario</button></div>
   </form>
   <div class="overflow-x-auto rounded-xl border border-slate-800">
-    <table class="w-full text-left text-xs">
+    <table class="w-full text-left text-xs tabla-resp">
       <thead class="bg-slate-900/90 text-[11px] uppercase text-slate-400"><tr><th class="p-3">Nombre</th><th class="p-3">Usuario</th><th class="p-3">Rol</th><th class="p-3">Contraseña</th><th class="p-3">Firma</th><th class="p-3 text-right">Acciones</th></tr></thead>
       <tbody id="tabla-usuarios" class="divide-y divide-slate-800/70"></tbody>
     </table>
@@ -552,8 +555,15 @@ function verPermiso(id) {
     if (p.estatus === 'CANCELADO') sello = 'PERMISO CANCELADO';
     else if (p.salidaEn) sello = `✔ Salida verificada por vigilancia (${p.vigilante}) el ${fmtFecha(p.salidaEn)} · PUEDE SALIR` + (p.entradaEn ? ` · Regreso registrado el ${fmtFecha(p.entradaEn)}` : '');
     $('fo-sello').textContent = sello; $('fo-sello').style.display = sello ? 'block' : 'none';
-    $('vista-formato').classList.add('on'); document.body.classList.add('viendo'); window.scrollTo(0, 0);
+    $('vista-formato').classList.add('on'); document.body.classList.add('viendo'); ajustarFormato(); window.scrollTo(0, 0);
 }
+function ajustarFormato() {   // en celular/tablet la hoja se reduce para verla completa (al imprimir vuelve a tamaño normal)
+    const h = document.querySelector('.fo-hoja'); if (!h) return;
+    const disp = innerWidth - 32;
+    if (disp < 820) { h.style.width = '820px'; h.style.maxWidth = 'none'; h.style.zoom = String(Math.max(.3, disp / 820)); }
+    else { h.style.width = ''; h.style.maxWidth = ''; h.style.zoom = ''; }
+}
+window.addEventListener('resize', ajustarFormato);
 function cerrarFormato() { $('vista-formato').classList.remove('on'); document.body.classList.remove('viendo'); }
 
 // ---------- seguridad: salida con foto ----------

@@ -64,7 +64,7 @@
         document.addEventListener('DOMContentLoaded', function () {
             var d = document.createElement('div');
             d.id = 'pibe-admin-bar';
-            d.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:70;display:flex;gap:6px;font:600 11px Inter,system-ui,sans-serif';
+            d.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:70;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 24px);font:600 11px Inter,system-ui,sans-serif';
             var b = 'background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)';
             d.innerHTML = '<button type="button" style="' + b + '" id="pibe-b-liga">🔗 Copiar liga de tickets</button><button type="button" style="' + b + '" id="pibe-b-salir">🔒 Cerrar sesión</button>';
             document.body.appendChild(d);
