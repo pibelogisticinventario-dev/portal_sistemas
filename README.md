@@ -78,7 +78,7 @@ Inventario y Correos tienen cada uno su lista de usuarios. El administrador inic
 
 ## 🎫 Tickets de Sistemas (`paginas/tickets/tickets.html`)
 
-**Esta es la liga que compartes con los usuarios y directivos** (no necesitan cuenta):
+**Esta es la liga que compartes con los usuarios y directivos** (no necesitan cuenta; también la copias con el botón "🔗 Copiar liga de tickets" del dashboard):
 `https://TU-USUARIO.github.io/TU-REPO/paginas/tickets/tickets.html`
 
 - **Público (sin cuenta):** captura nombre, plaza, contacto, elige la problemática (la prioridad es automática), describe y **adjunta de 1 a 3 fotos/capturas (obligatorio)**. Recibe un folio `SIS-AAAA-NNNNN` (contador atómico de Firebase, sin duplicados) y una **clave de seguimiento**. Con folio + clave consulta su ticket; los suyos quedan listados en su navegador. Solo la clave permite ver/cancelar un ticket propio.
@@ -86,7 +86,7 @@ Inventario y Correos tienen cada uno su lista de usuarios. El administrador inic
 - **Seguridad (Permisos de salida):** solo ve folio/nombre/equipo y el botón **Registrar salida (foto)**. No puede ver ni imprimir el permiso ni ver las fotos guardadas.
 - **Personal de Sistemas (ADMIN / SISTEMAS)**: botón "Acceso Sistemas". Panel con todos los tickets, fotos, cambio de estatus con historial completo. Pueden **generar tickets a nombre de otra persona** (p. ej. un directivo), con foto opcional.
 - **Solo ADMIN:** Administración de tokens (crear/editar/desactivar/eliminar, categorías, prioridad) y Usuarios.
-- **Dashboard (Inicio), Inventario y Correos: solo el ADMIN de Sistemas.** Cualquier otra persona es enviada al formulario público de tickets. El acceso dura 8 h o hasta cerrar sesión.
+- **Dashboard (Inicio), Inventario y Correos: solo el ADMIN de Sistemas.** Al abrir el inicio aparece el **acceso de administrador en la misma página** (no te manda a Tickets). Si no eres admin no pasas de ahí. El acceso dura 8 h o hasta "Cerrar sesión" (botón abajo a la derecha, junto a **🔗 Copiar liga de tickets**).
 - **SEGURIDAD** (Permisos de salida) sigue restringido a Permisos de salida.
 - Acceso inicial: `admin` / `admin123` → **cámbiala al primer ingreso** (Usuarios → editar).
 

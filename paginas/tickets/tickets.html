@@ -26,6 +26,7 @@ select.inp option,select.inp optgroup{background:#0f172a;color:#e2e8f0}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid;white-space:nowrap}
 body:not(.es-admin) #pibe-nav a.back,body:not(.es-admin) #pibe-fab{display:none!important}
 body.autenticado #btn-acceso{display:none!important}
+body:not(.es-admin) #btn-liga{display:none!important}
 body.autenticado #login-overlay{display:none!important}
 #sesion-info{display:none;margin-left:auto;align-items:center;gap:10px}
 body.autenticado #sesion-info{display:flex}
@@ -55,6 +56,7 @@ td{padding:.65rem .75rem;border-top:1px solid rgba(30,41,59,.9);font-size:.78rem
 <span class="t">Tickets de Sistemas</span><span class="d">Reporta una problemática y da seguimiento a tu solicitud.</span>
 <span id="nube-estado" style="background:#334155;margin-left:auto">…</span>
 <button type="button" id="btn-acceso" class="pibe-btn" onclick="abrirLogin()">🔐 Acceso Sistemas</button>
+<button type="button" id="btn-liga" class="pibe-btn" onclick="copiarLiga(this)">🔗 Copiar liga del generador</button>
 <span id="sesion-info" style="margin-left:0"><span id="sesion-nombre" style="color:#cbd5e1;font-size:12px"></span><button type="button" class="pibe-btn" onclick="cerrarSesion()">Cerrar sesión</button></span>
 </div></div>
 <a id="pibe-fab" href="../../index.html" title="Volver al Inicio">← Inicio</a>
@@ -364,6 +366,11 @@ async function cargarCatalogo() {
 
 // ---------- acceso (solo personal de Sistemas) ----------
 const GATE = 'PIBE_TK_ADMIN_GATE', LOCAL_MIS = 'pibe_tk_mis_v1';
+function copiarLiga(btn) {
+  const url = location.origin === 'null' || location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname, t0 = btn.textContent;
+  const ok = () => { btn.textContent = '✔ Liga copiada'; setTimeout(() => { btn.textContent = t0; }, 2200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, () => prompt('Copia la liga:', url)); else prompt('Copia la liga:', url);
+}
 function abrirLogin() { $('login-overlay').classList.remove('oculto'); setTimeout(() => $('login-user').focus(), 50); }
 function cerrarLogin() { $('login-overlay').classList.add('oculto'); $('login-error').classList.add('oculto'); }
 async function iniciarSesion(e) {
