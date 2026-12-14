@@ -36,3 +36,8 @@ body{overflow-wrap:anywhere}
   table.tabla-resp td[colspan]{text-align:center!important}
   table.tabla-resp td[colspan]::before{display:none}
 }
+
+/* Al imprimir / guardar PDF: ocultar controles flotantes y de navegación */
+@media print{
+  #pibe-admin-bar,#pibe-fab,#pibe-nav,#nube-estado,#toast,#pwa-install,#pibe-gate{display:none!important}
+}
