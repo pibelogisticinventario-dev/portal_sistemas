@@ -41,3 +41,7 @@ body{overflow-wrap:anywhere}
 @media print{
   #pibe-admin-bar,#pibe-fab,#pibe-nav,#nube-estado,#toast,#pwa-install,#pibe-gate{display:none!important}
 }
+
+/* Mientras un formato (responsiva / permiso) está abierto, no mostrar controles flotantes encima */
+body:has(.modo-impresion) #pibe-admin-bar,body:has(.modo-impresion) #pibe-fab,
+body.viendo #pibe-admin-bar,body.viendo #pibe-fab{display:none!important}

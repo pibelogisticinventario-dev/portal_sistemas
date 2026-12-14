@@ -67,8 +67,12 @@
             d.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:70;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 24px);font:600 11px Inter,system-ui,sans-serif';
             var b = 'background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)';
             d.innerHTML = '<button type="button" style="' + b + '" id="pibe-b-liga">🔗 Copiar liga de tickets</button><button type="button" style="' + b + '" id="pibe-b-salir">🔒 Cerrar sesión</button>';
-            var st = document.createElement('style'); st.textContent = '@media print{#pibe-admin-bar{display:none!important}}'; document.head.appendChild(st);
+            var st = document.createElement('style'); st.textContent = '@media print{#pibe-admin-bar{display:none!important}}body:has(.modo-impresion) #pibe-admin-bar,body.viendo #pibe-admin-bar{display:none!important}'; document.head.appendChild(st);
             document.body.appendChild(d);
+            var ocultar = function (v) { d.style.setProperty('display', v ? 'none' : 'flex', v ? 'important' : ''); };
+            window.addEventListener('beforeprint', function () { ocultar(true); });
+            window.addEventListener('afterprint', function () { ocultar(false); });
+            if (window.matchMedia) { var mq = window.matchMedia('print'); var h = function (e) { ocultar(e.matches); }; if (mq.addEventListener) mq.addEventListener('change', h); else if (mq.addListener) mq.addListener(h); }
             document.getElementById('pibe-b-liga').onclick = function () { copiarLiga(this); };
             document.getElementById('pibe-b-salir').onclick = function () { try { localStorage.removeItem(GATE); sessionStorage.removeItem('PIBE_TK_SESION'); } catch (e) {} location.reload(); };
         });
